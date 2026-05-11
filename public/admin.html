@@ -1,0 +1,2520 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>API Relay 管理后台</title>
+    <link rel="stylesheet" href="/static/admin.css" />
+  </head>
+  <body>
+    <header class="admin-sidebar">
+      <div class="admin-brand">
+        <h1>API Relay 管理后台</h1>
+        <div class="muted" id="headerMeta">本地中转站运营面板</div>
+      </div>
+      <nav class="side-nav" aria-label="管理后台导航">
+        <a href="#" data-admin-nav="overview">概览</a>
+        <a href="#" data-admin-nav="customers">客户</a>
+        <a href="#" data-admin-nav="keys">API Keys</a>
+        <a href="#" data-admin-nav="models">模型</a>
+        <a href="#" data-admin-nav="channels">渠道</a>
+        <a href="#" data-admin-nav="announcements">公告</a>
+        <a href="#" data-admin-nav="finance">财务</a>
+        <a href="#" data-admin-nav="logs">日志</a>
+        <a href="#" data-admin-nav="settings">设置</a>
+      </nav>
+      <div class="sidebar-note">内部运营工具</div>
+    </header>
+
+    <main class="admin-main">
+      <div class="topbar">
+        <div>
+          <h2 id="adminPageTitle">概览</h2>
+          <p class="muted" id="adminPageHint">人民币余额、模型售价与调用审计</p>
+        </div>
+        <div class="toolbar">
+        <span id="refreshStatus" class="toolbar-status hidden"></span>
+        <button id="refreshBtn" class="ghost hidden">刷新</button>
+        <button id="backupBtn" class="ghost hidden">下载备份</button>
+        <button id="logoutBtn" class="secondary hidden">退出登录</button>
+        </div>
+      </div>
+      <section id="loginPanel" class="panel">
+        <h2>管理员登录</h2>
+        <label for="username">用户名</label>
+        <input id="username" autocomplete="username" />
+        <label for="password">密码</label>
+        <div class="password-row">
+          <input id="password" type="password" autocomplete="current-password" />
+          <button class="secondary" type="button" onclick="togglePassword('password', this)">显示</button>
+        </div>
+        <div class="status" id="loginStatus"></div>
+        <button id="loginBtn">登录</button>
+      </section>
+
+      <section id="appPanel" class="hidden">
+        <div id="section-overview" class="anchor"></div>
+        <div class="stats-grid" id="statsGrid" data-admin-page="overview"></div>
+        <div id="securityWarnings" class="warning-box hidden" data-admin-page="overview"></div>
+        <div id="priceWarnings" class="warning-box hidden" data-admin-page="overview models"></div>
+        <div id="channelWarnings" class="warning-box hidden" data-admin-page="overview channels"></div>
+
+          <section class="panel" id="section-settings" data-admin-page="settings">
+            <h2>管理员账号</h2>
+            <label for="profileUsername">账号</label>
+            <input id="profileUsername" />
+            <label for="profileCurrentPassword">当前密码</label>
+            <div class="password-row">
+              <input id="profileCurrentPassword" type="password" />
+              <button class="secondary" type="button" onclick="togglePassword('profileCurrentPassword', this)">显示</button>
+            </div>
+            <label for="profileNewPassword">新密码</label>
+            <div class="password-row">
+              <input id="profileNewPassword" type="password" placeholder="不修改则留空" />
+              <button class="secondary" type="button" onclick="togglePassword('profileNewPassword', this)">显示</button>
+            </div>
+            <label for="profileConfirmPassword">确认新密码</label>
+            <div class="password-row">
+              <input id="profileConfirmPassword" type="password" placeholder="不修改则留空" />
+              <button class="secondary" type="button" onclick="togglePassword('profileConfirmPassword', this)">显示</button>
+            </div>
+            <div class="status" id="profileStatus"></div>
+            <button id="saveProfileBtn">保存账号</button>
+        </section>
+
+        <section class="panel" data-admin-page="settings">
+          <div class="panel-head">
+            <div>
+              <h2>支付设置</h2>
+              <p class="muted">用于用户端充值页展示收款说明，第一版仍由管理员人工审核入账</p>
+            </div>
+          </div>
+          <div class="grid">
+            <div>
+              <label for="paymentMethod">收款方式</label>
+              <input id="paymentMethod" placeholder="例如：微信 / 支付宝 / 银行卡" />
+            </div>
+            <div>
+              <label for="paymentPayeeName">收款人</label>
+              <input id="paymentPayeeName" placeholder="例如：张三 / 某某科技" />
+            </div>
+            <div>
+              <label for="paymentMinRecharge">最低充值金额</label>
+              <input id="paymentMinRecharge" placeholder="例如：10.00，0 表示不限" />
+            </div>
+            <div>
+              <label for="paymentActive">是否展示</label>
+              <select id="paymentActive">
+                <option value="1">展示</option>
+                <option value="0">隐藏</option>
+              </select>
+            </div>
+          </div>
+          <label for="paymentAccountInfo">收款账号/说明</label>
+          <textarea id="paymentAccountInfo" placeholder="例如：支付宝账号、微信号、银行卡信息等"></textarea>
+          <label for="paymentQrImageUrl">收款二维码图片地址</label>
+          <input id="paymentQrImageUrl" placeholder="例如：https://example.com/wechat-pay.png" />
+          <label for="paymentInstructions">充值说明</label>
+          <textarea id="paymentInstructions" placeholder="例如：付款后请提交充值申请，并在备注填写付款账号或转账单号。"></textarea>
+          <div class="status" id="paymentSettingsStatus"></div>
+          <button id="savePaymentSettingsBtn">保存支付设置</button>
+        </section>
+
+        <section class="panel" id="section-channels" data-admin-page="channels">
+          <div class="panel-head">
+            <div>
+              <h2>上游渠道</h2>
+              <p class="muted">按优先级从小到大转发；上游鉴权、余额、限流、5xx 或网络异常会自动尝试下一个渠道</p>
+            </div>
+            <div class="row-actions">
+              <button id="testAllChannelsBtn" class="secondary">测试全部启用渠道</button>
+              <button id="newChannelBtn" class="secondary">新建渠道</button>
+            </div>
+          </div>
+          <div class="safe-box" id="channelMonitorSummary"></div>
+          <div class="grid">
+            <div>
+              <label for="channelMonitorEnabled">自动检测</label>
+              <select id="channelMonitorEnabled">
+                <option value="0">关闭</option>
+                <option value="1">启用</option>
+              </select>
+            </div>
+            <div>
+              <label for="channelMonitorInterval">检测间隔（分钟）</label>
+              <input id="channelMonitorInterval" type="number" min="1" max="1440" step="1" />
+            </div>
+          </div>
+          <div class="status" id="channelMonitorStatus"></div>
+          <button id="saveChannelMonitorBtn" class="secondary">保存自动检测设置</button>
+          <div class="grid">
+            <div>
+              <label for="channelName">渠道名称</label>
+              <input id="channelName" placeholder="例如：DeepSeek 主渠道" />
+            </div>
+            <div>
+              <label for="channelProvider">渠道类型</label>
+              <select id="channelProvider">
+                <option value="deepseek">DeepSeek</option>
+                <option value="minimax">MiniMax</option>
+                <option value="glm">GLM / 智谱</option>
+                <option value="kimi">Kimi / Moonshot</option>
+                <option value="mimo">MiMo / 小米</option>
+                <option value="openai">OpenAI</option>
+                <option value="claude">Claude 兼容</option>
+                <option value="openai-compatible">OpenAI 兼容</option>
+              </select>
+            </div>
+            <div>
+              <label for="channelProtocol">渠道协议</label>
+              <select id="channelProtocol">
+                <option value="openai-compatible">OpenAI 兼容</option>
+                <option value="anthropic">Anthropic / Claude</option>
+              </select>
+            </div>
+            <div>
+              <label for="channelBaseUrl">Base URL</label>
+              <input id="channelBaseUrl" placeholder="例如：https://api.deepseek.com/v1" />
+            </div>
+            <div>
+              <label for="channelApiKey">API Key</label>
+              <div class="password-row">
+                <input id="channelApiKey" type="password" placeholder="新建必填；编辑时会自动带出原 Key" />
+                <button class="secondary" type="button" onclick="togglePassword('channelApiKey', this)">显示</button>
+              </div>
+            </div>
+            <div>
+              <label for="channelModels">支持模型</label>
+              <input id="channelModels" placeholder="多个模型用英文逗号分隔；留空表示不限" />
+            </div>
+            <div>
+              <label for="channelPriority">优先级</label>
+              <input id="channelPriority" type="number" min="0" step="1" value="0" />
+            </div>
+            <div>
+              <label for="channelActive">状态</label>
+              <select id="channelActive">
+                <option value="1">启用</option>
+                <option value="0">禁用</option>
+              </select>
+            </div>
+          </div>
+          <div class="status" id="channelStatus"></div>
+          <button id="saveChannelBtn">保存渠道</button>
+        </section>
+
+        <section class="panel" data-admin-page="channels">
+          <div class="panel-head compact">
+            <div>
+              <h2>渠道列表</h2>
+              <p class="muted" id="channelProtocolHint"></p>
+            </div>
+            <div class="segmented-control" aria-label="渠道协议筛选">
+              <button id="channelOpenAiFilterBtn" class="secondary" type="button" data-channel-protocol-filter="openai-compatible">OpenAI</button>
+              <button id="channelClaudeFilterBtn" class="secondary" type="button" data-channel-protocol-filter="anthropic">Anthropic</button>
+            </div>
+          </div>
+          <div id="channelsTable" class="table-wrap channels-table-wrap"></div>
+        </section>
+
+        <section class="panel" id="section-announcements" data-admin-page="announcements">
+          <div class="panel-head">
+            <div>
+              <h2>发布公告</h2>
+              <p class="muted">公告会显示在用户端“公告”页面</p>
+            </div>
+          </div>
+          <div class="grid">
+            <div>
+              <label for="announcementTitle">标题</label>
+              <input id="announcementTitle" placeholder="例如：渠道维护通知" />
+            </div>
+            <div>
+              <label for="announcementActive">状态</label>
+              <select id="announcementActive">
+                <option value="1">启用</option>
+                <option value="0">禁用</option>
+              </select>
+            </div>
+          </div>
+          <label for="announcementContent">内容</label>
+          <textarea id="announcementContent" placeholder="写给客户看的公告内容"></textarea>
+          <div class="status" id="announcementStatus"></div>
+          <button id="createAnnouncementBtn">发布公告</button>
+        </section>
+
+        <section class="panel" data-admin-page="announcements">
+          <h2>公告列表</h2>
+          <div id="announcementsTable" class="table-wrap"></div>
+        </section>
+
+        <section class="panel" data-admin-page="announcements">
+          <h2>客户反馈</h2>
+          <div id="feedbackTable" class="table-wrap"></div>
+        </section>
+
+        <section class="panel" id="section-filters" data-admin-page="customers finance logs">
+          <div class="panel-head">
+            <div>
+              <h2>筛选</h2>
+              <p class="muted">客户搜索会过滤客户列表；时间范围会过滤调用日志和余额流水</p>
+            </div>
+            <button id="clearFiltersBtn" class="secondary">清空筛选</button>
+          </div>
+          <div class="grid">
+            <div>
+              <label for="customerSearch">客户名称</label>
+              <input id="customerSearch" placeholder="输入客户名搜索" />
+            </div>
+            <div>
+              <label for="startDate">开始日期</label>
+              <input id="startDate" type="date" />
+            </div>
+            <div>
+              <label for="endDate">结束日期</label>
+              <input id="endDate" type="date" />
+            </div>
+          </div>
+          <div class="status" id="filterStatus"></div>
+          <button id="applyFiltersBtn">应用筛选</button>
+        </section>
+
+        <div class="grid" data-admin-page="customers">
+          <section class="panel">
+            <h2>创建客户</h2>
+            <label for="customerName">客户名称</label>
+            <input id="customerName" placeholder="例如：测试客户" />
+            <label for="customerLoginUsername">客户登录账号</label>
+            <input id="customerLoginUsername" placeholder="可留空，之后在客户详情里设置" />
+            <label for="customerLoginPassword">客户初始密码</label>
+            <div class="password-row">
+              <input id="customerLoginPassword" type="password" placeholder="和登录账号同时填写" />
+              <button class="secondary" type="button" onclick="togglePassword('customerLoginPassword', this)">显示</button>
+            </div>
+            <label for="customerGroup">客户分组</label>
+            <select id="customerGroup"></select>
+            <div class="status" id="customerStatus"></div>
+            <button id="createCustomerBtn">创建客户</button>
+          </section>
+
+          <section class="panel">
+            <h2>充值</h2>
+            <label for="rechargeCustomer">客户</label>
+            <select id="rechargeCustomer"></select>
+            <label for="rechargeAmount">人民币金额</label>
+            <input id="rechargeAmount" placeholder="例如：10.00" />
+            <label for="rechargeNote">备注</label>
+            <input id="rechargeNote" placeholder="手动充值" />
+            <div class="status" id="rechargeStatus"></div>
+            <button id="rechargeBtn">充值</button>
+          </section>
+
+          <section class="panel">
+            <h2>发放 API Key</h2>
+            <label for="keyCustomer">客户</label>
+            <select id="keyCustomer"></select>
+            <label for="keyName">Key 名称</label>
+            <input id="keyName" placeholder="例如：Cherry Studio" />
+            <div id="newKeyBox" class="key-box hidden"></div>
+            <div class="status" id="keyStatus"></div>
+            <button id="createKeyBtn">生成 Key</button>
+          </section>
+        </div>
+
+        <section class="panel" data-admin-page="customers">
+          <div class="panel-head">
+            <div>
+              <h2>客户分组</h2>
+              <p class="muted">倍率会影响该分组客户的预扣费、实际扣费和 Key 额度判断</p>
+            </div>
+            <button id="newCustomerGroupBtn" class="secondary">新建分组</button>
+          </div>
+          <div class="grid">
+            <div>
+              <label for="customerGroupName">分组名称</label>
+              <input id="customerGroupName" placeholder="例如：VIP 客户" />
+            </div>
+            <div>
+              <label for="customerGroupMultiplier">价格倍率</label>
+              <input id="customerGroupMultiplier" placeholder="例如：1、0.8、1.2" />
+            </div>
+            <div>
+              <label for="customerGroupDefault">默认分组</label>
+              <select id="customerGroupDefault">
+                <option value="0">否</option>
+                <option value="1">是</option>
+              </select>
+            </div>
+          </div>
+          <div class="status" id="customerGroupStatus"></div>
+          <button id="saveCustomerGroupBtn">保存分组</button>
+          <div id="customerGroupsTable" class="table-wrap" style="margin-top: 16px"></div>
+        </section>
+
+        <section class="panel" id="section-models" data-admin-page="models">
+          <div class="panel-head">
+            <div>
+              <h2>模型配置</h2>
+              <p class="muted">价格单位是人民币元 / 百万 token</p>
+            </div>
+            <button id="newModelBtn" class="secondary">新建模型</button>
+          </div>
+          <div class="grid">
+            <div>
+              <label for="modelPublicName">对外模型名</label>
+              <input id="modelPublicName" value="deepseek-v4-pro" />
+            </div>
+            <div>
+              <label for="modelUpstreamName">上游模型名</label>
+              <input id="modelUpstreamName" value="deepseek-v4-pro" />
+            </div>
+            <div>
+              <label for="modelProvider">供应商</label>
+              <select id="modelProvider">
+                <option value="deepseek">DeepSeek</option>
+                <option value="minimax">MiniMax</option>
+                <option value="glm">GLM / 智谱</option>
+                <option value="kimi">Kimi / Moonshot</option>
+                <option value="mimo">MiMo / 小米</option>
+                <option value="openai">OpenAI</option>
+                <option value="claude">Claude 兼容</option>
+                <option value="openai-compatible">OpenAI 兼容</option>
+              </select>
+            </div>
+            <div>
+              <label for="cacheHitInputPrice">输入价（缓存命中）</label>
+              <input id="cacheHitInputPrice" placeholder="例如：0.5" />
+            </div>
+            <div>
+              <label for="inputPrice">输入价（缓存未命中）</label>
+              <input id="inputPrice" placeholder="例如：2" />
+            </div>
+            <div>
+              <label for="outputPrice">输出价</label>
+              <input id="outputPrice" placeholder="例如：8" />
+            </div>
+            <div>
+              <label for="upstreamCacheHitInputCost">上游输入成本（缓存命中）</label>
+              <input id="upstreamCacheHitInputCost" placeholder="例如：0.1" />
+            </div>
+            <div>
+              <label for="upstreamInputCost">上游输入成本（缓存未命中）</label>
+              <input id="upstreamInputCost" placeholder="例如：1" />
+            </div>
+            <div>
+              <label for="upstreamOutputCost">上游输出成本</label>
+              <input id="upstreamOutputCost" placeholder="例如：4" />
+            </div>
+            <div>
+              <label for="modelActive">状态</label>
+              <select id="modelActive">
+                <option value="1">启用</option>
+                <option value="0">禁用</option>
+              </select>
+            </div>
+          </div>
+          <div class="status" id="modelStatus"></div>
+          <button id="saveModelBtn">保存模型</button>
+        </section>
+
+        <section class="panel" data-admin-page="models">
+          <div class="panel-head">
+            <div>
+              <h2>价格试算器</h2>
+              <p class="muted">按当前模型价格估算客户扣费、上游成本和毛利</p>
+            </div>
+          </div>
+          <div class="grid">
+            <div>
+              <label for="calcModel">模型</label>
+              <select id="calcModel"></select>
+            </div>
+            <div>
+              <label for="calcCustomerGroup">客户分组</label>
+              <select id="calcCustomerGroup"></select>
+            </div>
+            <div>
+              <label for="calcCacheHitTokens">输入 token（缓存命中）</label>
+              <input id="calcCacheHitTokens" placeholder="例如：1000" />
+            </div>
+            <div>
+              <label for="calcCacheMissTokens">输入 token（缓存未命中）</label>
+              <input id="calcCacheMissTokens" placeholder="例如：1000" />
+            </div>
+            <div>
+              <label for="calcCompletionTokens">输出 token</label>
+              <input id="calcCompletionTokens" placeholder="例如：500" />
+            </div>
+          </div>
+          <div class="status" id="priceCalcStatus"></div>
+          <div class="stats-grid" id="priceCalcGrid"></div>
+        </section>
+
+        <section class="panel" id="section-customers" data-admin-page="customers">
+          <div class="panel-head">
+            <h2>客户</h2>
+            <span class="muted" id="customerCount"></span>
+          </div>
+          <div id="customersTable" class="table-wrap"></div>
+        </section>
+
+      <section id="customerDetailPanel" class="panel hidden" data-admin-page="customers">
+        <div class="panel-head">
+          <div>
+            <h2 id="customerDetailTitle">客户详情</h2>
+            <p class="muted" id="customerDetailMeta"></p>
+          </div>
+          <button id="closeCustomerDetailBtn" class="secondary">关闭详情</button>
+        </div>
+        <div class="stats-grid" id="customerStatsGrid"></div>
+        <section style="margin-bottom: 16px">
+          <h3>客户登录账号</h3>
+          <div class="grid">
+            <div>
+              <label for="detailLoginUsername">登录账号</label>
+              <input id="detailLoginUsername" />
+            </div>
+            <div>
+              <label for="detailLoginPassword">新密码</label>
+              <div class="password-row">
+                <input id="detailLoginPassword" type="password" placeholder="至少 6 位" />
+                <button class="secondary" type="button" onclick="togglePassword('detailLoginPassword', this)">显示</button>
+              </div>
+            </div>
+          </div>
+          <div class="status" id="customerLoginStatus"></div>
+          <div class="row-actions">
+            <button id="saveCustomerLoginBtn">保存客户登录账号</button>
+            <button id="toggleCustomerLoginFrozenBtn" class="danger">冻结客户中心登录</button>
+          </div>
+        </section>
+        <section style="margin-bottom: 16px">
+          <h3>客户分组</h3>
+          <div class="grid">
+            <div>
+              <label for="detailCustomerGroup">所属分组</label>
+              <select id="detailCustomerGroup"></select>
+            </div>
+          </div>
+          <div class="status" id="customerGroupDetailStatus"></div>
+          <button id="saveCustomerGroupForCustomerBtn" class="secondary">保存客户分组</button>
+        </section>
+        <div class="grid">
+            <section>
+              <h3>客户 Key</h3>
+              <div id="customerKeysTable" class="table-wrap"></div>
+            </section>
+            <section>
+              <div class="detail-section-head">
+                <h3>客户流水</h3>
+                <div id="customerLedgerPager"></div>
+              </div>
+              <div id="customerLedgerTable" class="table-wrap"></div>
+            </section>
+          </div>
+          <div style="margin-top: 16px">
+            <div class="detail-section-head">
+              <h3>客户调用日志</h3>
+              <div id="customerLogsPager"></div>
+            </div>
+            <div id="customerLogsTable" class="table-wrap"></div>
+          </div>
+        </section>
+
+        <section class="panel" id="section-keys" data-admin-page="keys">
+          <div class="panel-head">
+            <h2>API Keys</h2>
+            <span class="muted" id="keyCount"></span>
+          </div>
+          <div id="keysTable" class="table-wrap"></div>
+        </section>
+
+        <section class="panel" data-admin-page="models">
+          <h2>模型列表</h2>
+          <div id="modelsTable" class="table-wrap"></div>
+        </section>
+
+        <section class="panel" data-admin-page="models">
+          <h2>模型统计</h2>
+          <div id="modelStatsTable" class="table-wrap"></div>
+        </section>
+
+        <section class="panel" id="section-finance" data-admin-page="finance">
+          <div class="panel-head">
+            <div>
+              <h2>客户财务报表</h2>
+              <p class="muted">受上方客户名称和日期范围筛选影响</p>
+            </div>
+            <button id="exportCustomerStatsBtn" class="secondary">导出 CSV</button>
+          </div>
+          <div id="customerStatsTable" class="table-wrap"></div>
+        </section>
+
+        <section class="panel" id="section-logs" data-admin-page="logs">
+          <div class="panel-head">
+            <h2>调用日志</h2>
+            <button id="exportLogsBtn" class="secondary">导出 CSV</button>
+          </div>
+          <div id="logsTable" class="table-wrap"></div>
+        </section>
+
+        <section class="panel" data-admin-page="finance">
+          <div class="panel-head">
+            <div>
+              <h2>充值申请</h2>
+              <p class="muted">用户提交后，管理员审核通过才会入账</p>
+            </div>
+          </div>
+          <div id="rechargeRequestsTable" class="table-wrap"></div>
+        </section>
+
+        <section class="panel" data-admin-page="finance">
+          <div class="panel-head">
+            <h2>余额流水</h2>
+            <button id="exportLedgerBtn" class="secondary">导出 CSV</button>
+          </div>
+          <div id="ledgerTable" class="table-wrap"></div>
+        </section>
+
+        <section class="panel" data-admin-page="logs">
+          <h2>管理员操作日志</h2>
+          <div id="operationLogsTable" class="table-wrap"></div>
+        </section>
+      </section>
+    </main>
+
+    <div id="keyLimitsModal" class="modal-backdrop hidden">
+      <section class="modal">
+        <div class="panel-head">
+          <div>
+            <h2>修改 Key 限制</h2>
+            <p class="muted" id="keyLimitsTitle"></p>
+          </div>
+          <button id="closeKeyLimitsBtn" class="secondary">关闭</button>
+        </div>
+        <div class="modal-grid">
+          <div>
+            <label for="limitDailyQuota">每日消费额度（元）</label>
+            <input id="limitDailyQuota" />
+          </div>
+          <div>
+            <label for="limitMonthlyQuota">每月消费额度（元）</label>
+            <input id="limitMonthlyQuota" />
+          </div>
+          <div>
+            <label for="limitTotalQuota">总消费额度（元）</label>
+            <input id="limitTotalQuota" />
+          </div>
+          <div>
+            <label for="limitMaxTokens">单次 max_tokens 上限</label>
+            <input id="limitMaxTokens" />
+          </div>
+          <div style="grid-column: 1 / -1">
+            <label for="limitAllowedModels">允许模型</label>
+            <input id="limitAllowedModels" placeholder="多个模型用英文逗号分隔；留空表示不限" />
+          </div>
+        </div>
+        <div class="status" id="keyLimitsStatus"></div>
+        <div class="modal-actions">
+          <button id="cancelKeyLimitsBtn" class="secondary">取消</button>
+          <button id="saveKeyLimitsBtn">保存限制</button>
+        </div>
+      </section>
+    </div>
+
+    <div id="dialogModal" class="modal-backdrop hidden">
+      <section class="modal">
+        <div class="panel-head">
+          <div>
+            <h2 id="dialogTitle">提示</h2>
+            <p class="muted" id="dialogMessage"></p>
+          </div>
+          <button id="dialogCloseBtn" class="secondary">关闭</button>
+        </div>
+        <div id="dialogInputWrap" class="hidden">
+          <label id="dialogInputLabel" for="dialogInput">内容</label>
+          <input id="dialogInput" />
+        </div>
+        <div class="modal-actions">
+          <button id="dialogCancelBtn" class="secondary">取消</button>
+          <button id="dialogOkBtn">确定</button>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      let state = {
+        stats: {},
+        customers: [],
+        keys: [],
+        channels: [],
+        models: [],
+        logs: [],
+        ledger: [],
+        modelStats: [],
+        customerStats: [],
+        operationLogs: [],
+        announcements: [],
+        feedback: [],
+        customerGroups: [],
+      };
+      let currentUser = "";
+      let editingKeyLimitId = null;
+      let editingChannelId = null;
+      let channelProtocolFilter = "openai-compatible";
+      let currentDetailCustomerId = null;
+      let currentCustomerDetail = null;
+      const customerDetailPagination = {
+        ledger: 1,
+        logs: 1,
+        pageSize: 8,
+      };
+      let dialogResolver = null;
+      let currentAdminPage = "overview";
+      const adminPages = {
+        overview: ["概览", "人民币余额、模型售价与调用审计"],
+        customers: ["客户", "创建客户、充值、发 Key 和查看客户详情"],
+        keys: ["API Keys", "查看完整 Key、状态、限速、额度和模型限制"],
+        models: ["模型", "配置模型售价、上游成本和价格试算"],
+        channels: ["渠道", "管理上游渠道、连接测试和失败切换"],
+        announcements: ["公告", "发布客户公告并查看客户反馈"],
+        finance: ["财务", "查看客户财务报表和余额流水"],
+        logs: ["日志", "查看调用日志和管理员操作日志"],
+        settings: ["设置", "管理后台账号和密码"],
+      };
+
+      function showAdminPage(page) {
+        if (!adminPages[page]) page = "overview";
+        currentAdminPage = page;
+        const [title, hint] = adminPages[page];
+        $("adminPageTitle").textContent = title;
+        $("adminPageHint").textContent = hint;
+        document.querySelectorAll("[data-admin-page]").forEach((element) => {
+          const pages = element.dataset.adminPage.split(/\s+/);
+          element.classList.toggle("page-hidden", !pages.includes(page));
+        });
+        document.querySelectorAll("[data-admin-nav]").forEach((link) => {
+          link.classList.toggle("is-active", link.dataset.adminNav === page);
+        });
+      }
+
+      function dashboardPath() {
+        const params = new URLSearchParams();
+        const customerQuery = $("customerSearch")?.value.trim();
+        const startDate = $("startDate")?.value;
+        const endDate = $("endDate")?.value;
+        if (customerQuery) params.set("customerQuery", customerQuery);
+        if (startDate) params.set("startDate", startDate);
+        if (endDate) params.set("endDate", endDate);
+        const query = params.toString();
+        return query ? `/admin/api/dashboard?${query}` : "/admin/api/dashboard";
+      }
+
+      async function api(path, options = {}) {
+        const response = await fetch(path, {
+          ...options,
+          headers: {
+            "Content-Type": "application/json",
+            ...(options.headers || {}),
+          },
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          const message = typeof data.error === "string" ? data.error : data.error?.message;
+          throw new Error(message || "请求失败");
+        }
+        return data;
+      }
+
+      function yuan(cents) {
+        return "¥" + (Number(cents || 0) / 100).toFixed(2);
+      }
+
+      function yuanInput(cents) {
+        return (Number(cents || 0) / 100).toFixed(2);
+      }
+
+      function multiplierText(bps) {
+        return (Number(bps || 10000) / 10000).toFixed(4).replace(/0+$/, "").replace(/\.$/, "");
+      }
+
+      function customerGroupOptions(selectedId) {
+        return (state.customerGroups || [])
+          .map(
+            (group) =>
+              `<option value="${group.id}" ${String(group.id) === String(selectedId) ? "selected" : ""}>${html(group.name)} / ${multiplierText(group.price_multiplier_bps)}x</option>`,
+          )
+          .join("");
+      }
+
+      function quotaLine(label, limitCents, usedCents) {
+        const limit = Number(limitCents || 0);
+        const used = Number(usedCents || 0);
+        const remaining = limit > 0 ? Math.max(0, limit - used) : 0;
+        return `${label} ${limit > 0 ? `${yuan(limit)} / 已用 ${yuan(used)} / 剩余 ${yuan(remaining)}` : `不限 / 已用 ${yuan(used)}`}`;
+      }
+
+      function keyQuotaLines(row) {
+        const usage = row.usage_cents || {};
+        return [
+          quotaLine("日", row.daily_quota_cents, usage.today_cents),
+          quotaLine("月", row.monthly_quota_cents, usage.month_cents),
+          quotaLine("总", row.total_quota_cents, usage.total_cents),
+        ].join("<br />");
+      }
+
+      function yuanText(value, digits = 6) {
+        return "¥" + Number(value || 0).toFixed(digits);
+      }
+
+      function billableYuanFromTokenPrice(tokens, yuanPerMillion) {
+        const yuanValue = (Number(tokens || 0) * Number(yuanPerMillion || 0)) / 1_000_000;
+        if (yuanValue <= 0) return 0;
+        return Math.max(0.01, Math.ceil(yuanValue * 100) / 100);
+      }
+
+      function costYuanFromTokenPrice(tokens, yuanPerMillion) {
+        return (Number(tokens || 0) * Number(yuanPerMillion || 0)) / 1_000_000;
+      }
+
+      function tokenBreakdown(row) {
+        return `输入 ${Number(row.prompt_tokens || 0)} / 命中 ${Number(row.prompt_cache_hit_tokens || 0)} / 未命中 ${Number(row.prompt_cache_miss_tokens ?? row.prompt_tokens ?? 0)} / 输出 ${Number(row.completion_tokens || 0)}`;
+      }
+
+      function dateShort(value) {
+        if (!value) return "-";
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return String(value);
+        return date.toLocaleString("zh-CN", {
+          timeZone: "Asia/Shanghai",
+          hour12: false,
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        }).replace(/\//g, "-");
+      }
+
+      function html(value) {
+        return String(value ?? "")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;");
+      }
+
+      function badge(active, onText = "启用", offText = "禁用") {
+        return `<span class="badge ${active ? "" : "off"}">${active ? onText : offText}</span>`;
+      }
+
+      const providerNames = {
+        deepseek: "DeepSeek",
+        minimax: "MiniMax",
+        glm: "GLM / 智谱",
+        kimi: "Kimi / Moonshot",
+        mimo: "MiMo / 小米",
+        openai: "OpenAI",
+        claude: "Claude 兼容",
+        "openai-compatible": "OpenAI 兼容",
+      };
+
+      const providerBaseUrls = {
+        deepseek: "https://api.deepseek.com/v1",
+        minimax: "https://api.minimax.chat/v1",
+        glm: "https://open.bigmodel.cn/api/paas/v4",
+        kimi: "https://api.moonshot.cn/v1",
+        mimo: "https://platform.xiaomimimo.com/v1",
+        openai: "https://api.openai.com/v1",
+        claude: "https://api.anthropic.com/v1",
+        "openai-compatible": "",
+      };
+
+      function providerLabel(value) {
+        return providerNames[value] || value || "-";
+      }
+
+      function protocolLabel(value) {
+        return value === "anthropic" ? "Anthropic / Claude" : "OpenAI 兼容";
+      }
+
+      function channelProtocolShortLabel(value) {
+        return value === "anthropic" ? "Anthropic" : "OpenAI";
+      }
+
+      function feedbackStatusBadge(status) {
+        if (status === "completed") return badge(true, "处理完成", "处理完成");
+        if (status === "closed") return badge(false, "已关闭", "已关闭");
+        return badge(true, "处理中", "已关闭");
+      }
+
+      function rechargeRequestStatusBadge(status) {
+        if (status === "approved") return badge(true, "已通过", "已通过");
+        if (status === "rejected") return badge(false, "已拒绝", "已拒绝");
+        return badge(true, "待审核", "待审核");
+      }
+
+      function actionName(action) {
+        const names = {
+          login: "登录后台",
+          logout: "退出登录",
+          create_customer: "创建客户",
+          enable_customer: "启用客户",
+          disable_customer: "禁用客户",
+          recharge_customer: "客户充值",
+          create_api_key: "发放 Key",
+          enable_api_key: "启用 Key",
+          disable_api_key: "禁用 Key",
+          delete_api_key: "删除 Key",
+          rename_api_key: "重命名 Key",
+          update_api_key_rate_limit: "修改 Key 限速",
+          update_api_key_limits: "修改 Key 限制",
+          create_customer_login: "开通客户登录",
+          reset_customer_login: "重置客户登录",
+          freeze_customer_login: "冻结客户中心登录",
+          unfreeze_customer_login: "解冻客户中心登录",
+          upsert_model: "保存模型",
+          create_upstream_channel: "创建上游渠道",
+          update_upstream_channel: "更新上游渠道",
+          enable_upstream_channel: "启用上游渠道",
+          disable_upstream_channel: "禁用上游渠道",
+          delete_upstream_channel: "删除上游渠道",
+          test_upstream_channel: "测试上游渠道",
+          create_announcement: "发布公告",
+          enable_announcement: "启用公告",
+          disable_announcement: "禁用公告",
+          delete_announcement: "删除公告",
+          open_client_feedback: "重新打开反馈",
+          close_client_feedback: "关闭反馈",
+          complete_client_feedback: "处理完成反馈",
+          approve_recharge_request: "通过充值申请",
+          reject_recharge_request: "拒绝充值申请",
+          update_payment_settings: "修改支付设置",
+          update_channel_monitor_settings: "修改渠道自动检测",
+          create_customer_group: "创建客户分组",
+          update_customer_group: "修改客户分组",
+          update_admin_profile: "修改管理员账号",
+          download_backup: "下载数据库备份",
+        };
+        return names[action] || action;
+      }
+
+      function table(columns, rows) {
+        if (!rows.length) return '<div class="muted">暂无数据</div>';
+        return `<table><thead><tr>${columns
+          .map((item) => `<th>${html(item.title)}</th>`)
+          .join("")}</tr></thead><tbody>${rows
+          .map(
+            (row) =>
+              `<tr>${columns
+                .map((item) => `<td>${item.render ? item.render(row) : html(row[item.key])}</td>`)
+                .join("")}</tr>`,
+          )
+          .join("")}</tbody></table>`;
+      }
+
+      function pageRows(rows, page) {
+        const pageSize = customerDetailPagination.pageSize;
+        const totalPages = Math.max(1, Math.ceil(rows.length / pageSize));
+        const safePage = Math.min(Math.max(1, page), totalPages);
+        const start = (safePage - 1) * pageSize;
+        return {
+          rows: rows.slice(start, start + pageSize),
+          page: safePage,
+          totalPages,
+          total: rows.length,
+        };
+      }
+
+      function pagerHtml(type, page, totalPages, total) {
+        if (total <= customerDetailPagination.pageSize) {
+          return total ? `<div class="pager compact muted">共 ${total} 条</div>` : "";
+        }
+        return `<div class="pager">
+          <span class="muted">第 ${page} / ${totalPages} 页，共 ${total} 条</span>
+          <div class="pager-actions">
+            <button class="secondary" ${page <= 1 ? "disabled" : ""} onclick="changeCustomerDetailPage('${type}', ${page - 1})">上一页</button>
+            <button class="secondary" ${page >= totalPages ? "disabled" : ""} onclick="changeCustomerDetailPage('${type}', ${page + 1})">下一页</button>
+          </div>
+        </div>`;
+      }
+
+      function exportCsv(filename, columns, rows) {
+        const escape = (value) => `"${String(value ?? "").replaceAll('"', '""')}"`;
+        const lines = [
+          columns.map((item) => escape(item.title)).join(","),
+          ...rows.map((row) =>
+            columns
+              .map((item) => escape(item.value ? item.value(row) : row[item.key]))
+              .join(","),
+          ),
+        ];
+        const blob = new Blob(["\ufeff" + lines.join("\n")], {
+          type: "text/csv;charset=utf-8",
+        });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        link.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function closeDialog(result) {
+        $("dialogModal").classList.add("hidden");
+        const resolve = dialogResolver;
+        dialogResolver = null;
+        if (resolve) resolve(result);
+      }
+
+      function showDialog(options) {
+        $("dialogTitle").textContent = options.title || "提示";
+        $("dialogMessage").textContent = options.message || "";
+        $("dialogOkBtn").textContent = options.okText || "确定";
+        $("dialogCancelBtn").textContent = options.cancelText || "取消";
+        $("dialogInputWrap").classList.toggle("hidden", !options.input);
+        $("dialogCancelBtn").classList.toggle("hidden", options.cancelText === null);
+        $("dialogCloseBtn").classList.toggle("hidden", options.cancelText === null);
+        if (options.input) {
+          $("dialogInputLabel").textContent = options.inputLabel || "内容";
+          $("dialogInput").value = options.defaultValue || "";
+        }
+        $("dialogModal").classList.remove("hidden");
+        if (options.input) $("dialogInput").focus();
+        return new Promise((resolve) => {
+          dialogResolver = resolve;
+        });
+      }
+
+      async function showAlert(message, title = "提示") {
+        await showDialog({ title, message, cancelText: null, okText: "知道了" });
+      }
+
+      async function showConfirm(message, title = "确认") {
+        return Boolean(await showDialog({ title, message, okText: "确定", cancelText: "取消" }));
+      }
+
+      async function showInput(message, defaultValue, inputLabel = "内容", title = "请输入") {
+        const result = await showDialog({
+          title,
+          message,
+          input: true,
+          inputLabel,
+          defaultValue,
+          okText: "保存",
+          cancelText: "取消",
+        });
+        return result === false ? null : result;
+      }
+
+      window.togglePassword = (inputId, button) => {
+        const input = $(inputId);
+        const visible = input.type === "text";
+        input.type = visible ? "password" : "text";
+        button.textContent = visible ? "显示" : "隐藏";
+      };
+
+      $("dialogOkBtn").onclick = () => {
+        const hasInput = !$("dialogInputWrap").classList.contains("hidden");
+        closeDialog(hasInput ? $("dialogInput").value : true);
+      };
+      $("dialogCancelBtn").onclick = () => closeDialog(false);
+      $("dialogCloseBtn").onclick = () => closeDialog(false);
+      $("dialogModal").onclick = (event) => {
+        if (event.target === $("dialogModal")) closeDialog(false);
+      };
+      $("dialogInput").addEventListener("keydown", (event) => {
+        if (event.key === "Enter") $("dialogOkBtn").click();
+      });
+
+      function renderStats() {
+        const stats = state.stats || {};
+        const items = [
+          ["客户", `${stats.active_customers || 0}/${stats.total_customers || 0}`],
+          ["可用余额", yuan(stats.total_balance_cents)],
+          ["冻结金额", yuan(stats.total_frozen_cents)],
+          ["API Keys", `${stats.active_keys || 0}/${stats.total_keys || 0}`],
+          ["累计调用", stats.total_calls || 0],
+          ["今日调用", stats.today_calls || 0],
+          ["累计收入", yuan(stats.total_revenue_cents)],
+          ["累计成本", yuanText(stats.total_cost_yuan)],
+          ["累计毛利", yuanText(stats.total_profit_yuan)],
+          ["今日收入", yuan(stats.today_revenue_cents)],
+          ["今日成本", yuanText(stats.today_cost_yuan)],
+          ["今日毛利", yuanText(stats.today_profit_yuan)],
+        ];
+        $("statsGrid").innerHTML = items
+          .map(
+            ([label, value]) =>
+              `<div class="stat"><div class="label">${html(label)}</div><div class="value">${html(value)}</div></div>`,
+          )
+          .join("");
+      }
+
+      function renderPriceWarnings() {
+        const warnings = [];
+        for (const model of state.models) {
+          const checks = [
+            {
+              label: "输入缓存命中",
+              price: model.cache_hit_input_price_yuan_per_million,
+              cost: model.upstream_cache_hit_input_cost_yuan_per_million,
+            },
+            {
+              label: "输入缓存未命中",
+              price: model.input_price_yuan_per_million,
+              cost: model.upstream_input_cost_yuan_per_million,
+            },
+            {
+              label: "输出",
+              price: model.output_price_yuan_per_million,
+              cost: model.upstream_output_cost_yuan_per_million,
+            },
+          ];
+          for (const check of checks) {
+            if (Number(check.cost || 0) > 0 && Number(check.price || 0) < Number(check.cost || 0)) {
+              warnings.push(
+                `${model.public_name} 的${check.label}售价 ¥${Number(check.price || 0).toFixed(6)} / 百万，低于上游成本 ¥${Number(check.cost || 0).toFixed(6)} / 百万`,
+              );
+            }
+          }
+        }
+
+        const box = $("priceWarnings");
+        box.className = warnings.length ? "warning-box" : "safe-box";
+        box.innerHTML = warnings.length
+          ? `<strong>价格风险：</strong>${warnings.map((item) => `<div>${html(item)}</div>`).join("")}`
+          : "<strong>价格风险：</strong>暂无售价低于上游成本的模型。";
+      }
+
+      function renderChannelWarnings() {
+        const channels = state.channels || [];
+        const monitor = state.channelMonitorSettings || {};
+        const activeCount = channels.filter((channel) => channel.is_active).length;
+        const warnings = [];
+        if (!monitor.enabled) {
+          warnings.push("渠道自动检测未启用；建议在渠道页开启自动巡检。");
+        }
+        if (!activeCount) {
+          warnings.push("尚未启用上游渠道；当前仍会回退使用 .env 里的 DeepSeek 配置。");
+        }
+        const untested = channels.filter((channel) => channel.is_active && !channel.last_test_status);
+        if (untested.length) {
+          warnings.push(`有 ${untested.length} 个启用渠道尚未测试：${untested.map((item) => item.name).join("、")}`);
+        }
+        for (const channel of channels) {
+          if (channel.last_test_status === "failed") {
+            warnings.push(`${channel.name} 最近测试失败：${channel.last_test_message || "未知错误"}`);
+          }
+        }
+        $("channelWarnings").classList.toggle("hidden", !warnings.length);
+        $("channelWarnings").innerHTML = warnings.length
+          ? `<strong>渠道提示：</strong>${warnings.map((item) => `<div>${html(item)}</div>`).join("")}`
+          : "";
+      }
+
+      function channelHealthText(channel) {
+        if (!channel.last_test_status) return "未测试";
+        if (channel.last_test_status === "succeeded") return "正常";
+        if (channel.last_test_status === "failed") return "异常";
+        return channel.last_test_status;
+      }
+
+      function nextMonitorRunText(settings) {
+        if (!settings?.enabled) return "-";
+        if (!settings.last_run_at) return "服务将在下一轮巡检中执行";
+        const nextTime = new Date(new Date(settings.last_run_at).getTime() + Number(settings.interval_minutes || 5) * 60_000);
+        return dateShort(nextTime.toISOString());
+      }
+
+      function renderPriceCalculator() {
+        const modelOptions = state.models
+          .map((model) => `<option value="${model.id}">${html(model.public_name)}</option>`)
+          .join("");
+        const currentValue = $("calcModel").value;
+        $("calcModel").innerHTML = modelOptions;
+        if (currentValue && state.models.some((model) => String(model.id) === currentValue)) {
+          $("calcModel").value = currentValue;
+        }
+        const currentGroupValue = $("calcCustomerGroup").value;
+        $("calcCustomerGroup").innerHTML = customerGroupOptions(currentGroupValue);
+        if (currentGroupValue && (state.customerGroups || []).some((group) => String(group.id) === currentGroupValue)) {
+          $("calcCustomerGroup").value = currentGroupValue;
+        }
+
+        const model = state.models.find((item) => String(item.id) === $("calcModel").value) || state.models[0];
+        if (!model) {
+          $("priceCalcStatus").textContent = "暂无模型，先创建一个模型配置。";
+          $("priceCalcGrid").innerHTML = "";
+          return;
+        }
+
+        const cacheHitTokens = Number($("calcCacheHitTokens").value || 0);
+        const cacheMissTokens = Number($("calcCacheMissTokens").value || 0);
+        const completionTokens = Number($("calcCompletionTokens").value || 0);
+        const values = [cacheHitTokens, cacheMissTokens, completionTokens];
+        if (values.some((value) => !Number.isFinite(value) || value < 0)) {
+          $("priceCalcStatus").textContent = "token 数必须是大于等于 0 的数字。";
+          $("priceCalcGrid").innerHTML = "";
+          return;
+        }
+
+        const group = (state.customerGroups || []).find((item) => String(item.id) === $("calcCustomerGroup").value);
+        const multiplier = Number(group?.price_multiplier_bps || 10000) / 10000;
+        const hitRevenue = billableYuanFromTokenPrice(cacheHitTokens, Number(model.cache_hit_input_price_yuan_per_million) * multiplier);
+        const missRevenue = billableYuanFromTokenPrice(cacheMissTokens, Number(model.input_price_yuan_per_million) * multiplier);
+        const outputRevenue = billableYuanFromTokenPrice(completionTokens, Number(model.output_price_yuan_per_million) * multiplier);
+        const revenue = hitRevenue + missRevenue + outputRevenue;
+        const cost =
+          costYuanFromTokenPrice(cacheHitTokens, model.upstream_cache_hit_input_cost_yuan_per_million) +
+          costYuanFromTokenPrice(cacheMissTokens, model.upstream_input_cost_yuan_per_million) +
+          costYuanFromTokenPrice(completionTokens, model.upstream_output_cost_yuan_per_million);
+        const profit = revenue - cost;
+        const profitRate = revenue > 0 ? (profit / revenue) * 100 : null;
+        const totalTokens = cacheHitTokens + cacheMissTokens + completionTokens;
+
+        $("priceCalcStatus").textContent = `当前模型：${model.public_name}；分组：${group?.name || "默认分组"} ${multiplierText(group?.price_multiplier_bps)}x；总 token：${totalTokens}`;
+        $("priceCalcGrid").innerHTML = [
+          ["客户扣费", yuanText(revenue, 2)],
+          ["上游成本", yuanText(cost, 6)],
+          ["毛利", yuanText(profit, 6)],
+          ["毛利率", profitRate == null ? "-" : `${profitRate.toFixed(2)}%`],
+          ["命中输入扣费", yuanText(hitRevenue, 2)],
+          ["未命中输入扣费", yuanText(missRevenue, 2)],
+          ["输出扣费", yuanText(outputRevenue, 2)],
+          ["命中输入成本", yuanText(costYuanFromTokenPrice(cacheHitTokens, model.upstream_cache_hit_input_cost_yuan_per_million), 6)],
+          ["未命中输入成本", yuanText(costYuanFromTokenPrice(cacheMissTokens, model.upstream_input_cost_yuan_per_million), 6)],
+          ["输出成本", yuanText(costYuanFromTokenPrice(completionTokens, model.upstream_output_cost_yuan_per_million), 6)],
+        ]
+          .map(
+            ([label, value]) =>
+              `<div class="stat"><div class="label">${html(label)}</div><div class="value">${html(value)}</div></div>`,
+          )
+          .join("");
+      }
+
+      function renderPaymentSettings() {
+        const settings = state.paymentSettings || {};
+        $("paymentMethod").value = settings.method || "manual";
+        $("paymentPayeeName").value = settings.payee_name || "";
+        $("paymentMinRecharge").value = yuanInput(settings.min_recharge_cents || 0);
+        $("paymentActive").value = String(settings.is_active ?? 1);
+        $("paymentAccountInfo").value = settings.account_info || "";
+        $("paymentQrImageUrl").value = settings.qr_image_url || "";
+        $("paymentInstructions").value = settings.instructions || "";
+      }
+
+      function renderChannelMonitorSettings() {
+        const settings = state.channelMonitorSettings || {};
+        $("channelMonitorEnabled").value = String(settings.enabled ?? 0);
+        $("channelMonitorInterval").value = String(settings.interval_minutes || 5);
+        $("channelMonitorSummary").className = Number(settings.last_failed || 0) > 0 ? "warning-box" : "safe-box";
+        $("channelMonitorSummary").innerHTML =
+          `<strong>自动检测：</strong>${settings.enabled ? "已启用" : "已关闭"} / 间隔 ${settings.interval_minutes || 5} 分钟` +
+          `<div>最近检测：${dateShort(settings.last_run_at)}；成功 ${settings.last_succeeded || 0} 个，失败 ${settings.last_failed || 0} 个，共 ${settings.last_total || 0} 个</div>` +
+          `<div>下次检测：${html(nextMonitorRunText(settings))}</div>`;
+      }
+
+      async function refresh() {
+        state = await api(dashboardPath());
+        renderStats();
+        renderPriceWarnings();
+        renderChannelWarnings();
+        renderPriceCalculator();
+        renderPaymentSettings();
+        renderChannelMonitorSettings();
+
+        $("customerCount").textContent = `${state.customers.length} 个客户`;
+        $("keyCount").textContent = `${state.keys.length} 个 Key`;
+
+        const customerOptions = state.customers
+          .map((customer) => `<option value="${customer.id}">${html(customer.name)} / ${yuan(customer.balance_cents)}</option>`)
+          .join("");
+        $("rechargeCustomer").innerHTML = customerOptions;
+        $("keyCustomer").innerHTML = customerOptions;
+        $("customerGroup").innerHTML = customerGroupOptions(
+          (state.customerGroups || []).find((group) => group.is_default)?.id || 1,
+        );
+
+        $("customersTable").innerHTML = table(
+          [
+            { title: "ID", key: "id" },
+            { title: "名称", key: "name" },
+            { title: "分组", render: (row) => `${html(row.group_name || "默认分组")}<br /><span class="muted">${multiplierText(row.price_multiplier_bps)}x</span>` },
+            { title: "登录账号", render: (row) => row.login_username ? html(row.login_username) : '<span class="muted">未开通</span>' },
+            { title: "客户中心", render: (row) => row.login_username ? badge(!row.login_frozen, "可登录", "已冻结") : '<span class="muted">未开通</span>' },
+            { title: "余额", render: (row) => yuan(row.balance_cents) },
+            { title: "冻结", render: (row) => yuan(row.frozen_cents) },
+            { title: "状态", render: (row) => badge(row.is_active) },
+            { title: "最后登录", render: (row) => dateShort(row.last_login_at) },
+            { title: "创建时间", render: (row) => dateShort(row.created_at) },
+            {
+              title: "操作",
+              render: (row) =>
+                `<div class="row-actions">
+                  <button class="secondary" onclick="quickRecharge(${row.id})">充值</button>
+                  <button class="secondary" onclick="quickKey(${row.id})">发 Key</button>
+                  <button class="secondary" onclick="showCustomerDetail(${row.id})">详情</button>
+                  <button class="${row.is_active ? "danger" : "secondary"}" onclick="toggleCustomer(${row.id})">${row.is_active ? "禁用" : "启用"}</button>
+                </div>`,
+            },
+          ],
+          state.customers,
+        );
+
+        $("customerGroupsTable").innerHTML = table(
+          [
+            { title: "ID", key: "id" },
+            { title: "分组名称", key: "name" },
+            { title: "价格倍率", render: (row) => `${multiplierText(row.price_multiplier_bps)}x` },
+            { title: "默认", render: (row) => badge(row.is_default, "默认", "普通") },
+            { title: "更新时间", render: (row) => dateShort(row.updated_at) },
+            {
+              title: "操作",
+              render: (row) =>
+                `<button class="secondary" onclick="editCustomerGroup(${row.id})">编辑</button>`,
+            },
+          ],
+          state.customerGroups || [],
+        );
+
+        $("keysTable").innerHTML = table(
+          [
+            {
+              title: "Key 信息",
+              render: (row) =>
+                `<div class="key-meta">
+                  <strong>${html(row.name)}</strong><br />
+                  <span class="muted">#${html(row.id)} / ${html(row.customer_name)}</span><br />
+                  <span class="muted">${html(row.key_preview)}</span>
+                </div>`,
+            },
+            {
+              title: "完整 Key",
+              render: (row) =>
+                row.full_key
+                  ? `<div class="key-cell"><div class="copy-box">${html(row.full_key)}</div></div>`
+                  : '<span class="muted">旧 Key 无法恢复，请重新生成</span>',
+            },
+            {
+              title: "状态与限制",
+              render: (row) =>
+                `<div class="limit-meta">
+                  ${badge(row.is_active)}
+                  <span class="muted">限速：</span>${
+                    Number(row.rate_limit_per_minute || 0) > 0
+                  ? `${row.rate_limit_per_minute} 次/分钟`
+                  : "不限速"
+                }<br />
+                  <span class="muted">额度：</span><br />${keyQuotaLines(row)}<br />
+                  <span class="muted">模型：</span>${html(row.allowed_models || "不限")}<br />
+                  <span class="muted">输出：</span>${Number(row.max_tokens_limit || 0) > 0 ? row.max_tokens_limit : "不限"}
+                </div>`,
+            },
+            { title: "最后使用", render: (row) => dateShort(row.last_used_at) },
+            {
+              title: "操作",
+              render: (row) =>
+                `<div class="row-actions key-actions">
+                  ${
+                    row.full_key
+                      ? `<button class="secondary" onclick="copyText('${html(String(row.full_key).replaceAll("'", "\\'"))}')">复制 Key</button>`
+                      : ""
+                  }
+                  <button class="secondary" onclick="renameKey(${row.id}, '${html(String(row.name).replaceAll("'", "\\'"))}')">重命名</button>
+                  <button class="${row.is_active ? "danger" : "secondary"}" onclick="toggleKey(${row.id}, ${row.is_active ? 0 : 1})">${row.is_active ? "禁用" : "启用"}</button>
+                  <button class="secondary" onclick="editKeyRateLimit(${row.id}, ${Number(row.rate_limit_per_minute || 0)})">改限速</button>
+                  <button class="secondary" onclick="editKeyLimits(${row.id})">改限制</button>
+                  <button class="danger" onclick="deleteKey(${row.id}, '${html(String(row.name).replaceAll("'", "\\'"))}')">删除</button>
+                </div>`,
+            },
+          ],
+          state.keys,
+        );
+
+        $("modelsTable").innerHTML = table(
+          [
+            { title: "对外模型", key: "public_name" },
+            { title: "供应商", render: (row) => providerLabel(row.provider) },
+            { title: "上游模型", key: "upstream_name" },
+            { title: "输入价（命中）", render: (row) => `¥${Number(row.cache_hit_input_price_yuan_per_million).toFixed(6)} / 百万` },
+            { title: "输入价（未命中）", render: (row) => `¥${Number(row.input_price_yuan_per_million).toFixed(6)} / 百万` },
+            { title: "输出价", render: (row) => `¥${Number(row.output_price_yuan_per_million).toFixed(6)} / 百万` },
+            { title: "上游输入成本（命中）", render: (row) => `¥${Number(row.upstream_cache_hit_input_cost_yuan_per_million).toFixed(6)} / 百万` },
+            { title: "上游输入成本（未命中）", render: (row) => `¥${Number(row.upstream_input_cost_yuan_per_million).toFixed(6)} / 百万` },
+            { title: "上游输出成本", render: (row) => `¥${Number(row.upstream_output_cost_yuan_per_million).toFixed(6)} / 百万` },
+            { title: "状态", render: (row) => badge(row.is_active) },
+            {
+              title: "操作",
+              render: (row) =>
+                `<div class="row-actions">
+                  <button class="secondary" onclick="editModel(${row.id})">编辑</button>
+                  <button class="danger" onclick="deleteModel(${row.id}, '${html(String(row.public_name).replaceAll("'", "\\'"))}')">删除</button>
+                </div>`,
+            },
+          ],
+          state.models,
+        );
+
+        const channelRows = (state.channels || []).filter((row) => (row.protocol || "openai-compatible") === channelProtocolFilter);
+        const openAiChannelCount = (state.channels || []).filter((row) => (row.protocol || "openai-compatible") === "openai-compatible").length;
+        const claudeChannelCount = (state.channels || []).filter((row) => row.protocol === "anthropic").length;
+        document.querySelectorAll("[data-channel-protocol-filter]").forEach((button) => {
+          const protocol = button.dataset.channelProtocolFilter;
+          button.classList.toggle("is-active", protocol === channelProtocolFilter);
+          const count = protocol === "anthropic" ? claudeChannelCount : openAiChannelCount;
+          button.textContent = `${channelProtocolShortLabel(protocol)}（${count}）`;
+        });
+        $("channelProtocolHint").textContent = `当前显示 ${protocolLabel(channelProtocolFilter)} 渠道，另一种协议请用右侧切换查看。`;
+        $("channelsTable").innerHTML = table(
+          [
+            {
+              title: "渠道",
+              render: (row) =>
+                `<div class="key-meta">
+                  <strong>${html(row.name)}</strong><br />
+                  <span class="muted">#${html(row.id)} / ${html(providerLabel(row.provider))} / ${html(protocolLabel(row.protocol))}</span><br />
+                  <span class="muted channel-url">${html(row.base_url)}</span>
+                </div>`,
+            },
+            {
+              title: "Key",
+              render: (row) =>
+                row.full_api_key
+                  ? `<div class="key-cell"><div class="copy-box">${html(row.full_api_key)}</div></div>`
+                  : html(row.api_key_preview || "未配置"),
+            },
+            {
+              title: "模型",
+              render: (row) => html(row.models || "不限"),
+            },
+            {
+              title: "状态",
+              render: (row) =>
+                `<div class="limit-meta">
+                  ${badge(row.is_active)}
+                  <span class="muted">优先级：</span>${html(row.priority)}<br />
+                  <span class="muted">健康：</span>${html(channelHealthText(row))}<br />
+                  <span class="muted">时间：</span>${dateShort(row.last_test_at)}<br />
+                  <span class="muted">结果：</span><span class="channel-result">${html(row.last_test_message || "-")}</span>
+                </div>`,
+            },
+            {
+              title: "操作",
+              render: (row) =>
+                `<div class="row-actions">
+                  <button class="secondary" onclick="editChannel(${row.id})">编辑</button>
+                  <button class="secondary" onclick="testChannel(${row.id})">测试</button>
+                  <button class="${row.is_active ? "danger" : "secondary"}" onclick="toggleChannel(${row.id}, ${row.is_active ? 0 : 1})">${row.is_active ? "禁用" : "启用"}</button>
+                  <button class="danger" onclick="deleteChannel(${row.id}, '${html(String(row.name).replaceAll("'", "\\'"))}')">删除</button>
+                </div>`,
+            },
+          ],
+          channelRows,
+        );
+
+        $("announcementsTable").innerHTML = table(
+          [
+            { title: "时间", render: (row) => dateShort(row.created_at) },
+            { title: "标题", key: "title" },
+            { title: "内容", render: (row) => html(row.content || "-") },
+            { title: "状态", render: (row) => badge(row.is_active) },
+            {
+              title: "操作",
+              render: (row) =>
+                `<div class="row-actions">
+                  <button class="${row.is_active ? "danger" : "secondary"}" onclick="toggleAnnouncement(${row.id}, ${row.is_active ? 0 : 1})">${row.is_active ? "禁用" : "启用"}</button>
+                  <button class="danger" onclick="deleteAnnouncement(${row.id}, '${html(String(row.title).replaceAll("'", "\\'"))}')">删除</button>
+                </div>`,
+            },
+          ],
+          state.announcements || [],
+        );
+
+        $("feedbackTable").innerHTML = table(
+          [
+            { title: "时间", render: (row) => dateShort(row.created_at) },
+            { title: "客户", key: "customer_name" },
+            { title: "类型", key: "type" },
+            { title: "标题", key: "subject" },
+            { title: "内容", render: (row) => html(row.content || "-") },
+            { title: "状态", render: (row) => feedbackStatusBadge(row.status) },
+            {
+              title: "操作",
+              render: (row) =>
+                `<div class="row-actions">
+                  ${
+                    row.status === "closed"
+                      ? `<button class="secondary" onclick="setFeedbackStatus(${row.id}, 'open')">重新打开</button>`
+                      : `<button class="secondary" onclick="setFeedbackStatus(${row.id}, 'completed')">处理完成</button>
+                         <button class="danger" onclick="setFeedbackStatus(${row.id}, 'closed')">关闭</button>`
+                  }
+                </div>`,
+            },
+          ],
+          state.feedback || [],
+        );
+
+        $("modelStatsTable").innerHTML = table(
+          [
+            { title: "模型", key: "model_name" },
+            { title: "调用", key: "total_calls" },
+            { title: "成功", key: "succeeded_calls" },
+            { title: "Token 明细", render: tokenBreakdown },
+            { title: "Token", key: "total_tokens" },
+            { title: "收入", render: (row) => yuan(row.revenue_cents) },
+            { title: "成本", render: (row) => yuanText(row.cost_yuan) },
+            { title: "毛利", render: (row) => yuanText(row.profit_yuan) },
+            { title: "毛利率", render: (row) => row.profit_rate_percent == null ? "-" : `${row.profit_rate_percent}%` },
+          ],
+          state.modelStats || [],
+        );
+
+        $("customerStatsTable").innerHTML = table(
+          [
+            { title: "客户", key: "customer_name" },
+            { title: "调用", key: "total_calls" },
+            { title: "成功", key: "succeeded_calls" },
+            { title: "失败", key: "failed_calls" },
+            { title: "Token 明细", render: tokenBreakdown },
+            { title: "总 Token", key: "total_tokens" },
+            { title: "收入", render: (row) => yuan(row.revenue_cents) },
+            { title: "成本", render: (row) => yuanText(row.cost_yuan) },
+            { title: "毛利", render: (row) => yuanText(row.profit_yuan) },
+            { title: "毛利率", render: (row) => row.profit_rate_percent == null ? "-" : `${row.profit_rate_percent}%` },
+            { title: "余额", render: (row) => yuan(row.balance_cents) },
+          ],
+          state.customerStats || [],
+        );
+
+        $("rechargeRequestsTable").innerHTML = table(
+          [
+            { title: "时间", render: (row) => dateShort(row.created_at) },
+            { title: "客户", key: "customer_name" },
+            { title: "金额", render: (row) => yuan(row.amount_cents) },
+            { title: "状态", render: (row) => rechargeRequestStatusBadge(row.status) },
+            { title: "备注", render: (row) => html(row.note || "-") },
+            { title: "审核备注", render: (row) => html(row.admin_note || "-") },
+            { title: "审核人", render: (row) => html(row.reviewed_by || "-") },
+            { title: "审核时间", render: (row) => dateShort(row.reviewed_at) },
+            {
+              title: "操作",
+              render: (row) =>
+                row.status === "pending"
+                  ? `<div class="row-actions">
+                      <button class="secondary" onclick="reviewRechargeRequest(${row.id}, 'approved')">通过</button>
+                      <button class="danger" onclick="reviewRechargeRequest(${row.id}, 'rejected')">拒绝</button>
+                    </div>`
+                  : '<span class="muted">已处理</span>',
+            },
+          ],
+          state.rechargeRequests || [],
+        );
+
+        $("logsTable").innerHTML = table(
+          [
+            { title: "时间", render: (row) => dateShort(row.created_at) },
+            { title: "客户", key: "customer_name" },
+            { title: "模型", key: "model_name" },
+            { title: "渠道", render: (row) => html(row.upstream_channel_name || "-") },
+            { title: "状态", key: "status" },
+            { title: "HTTP", render: (row) => row.http_status || "-" },
+            { title: "Token 明细", render: tokenBreakdown },
+            { title: "Token", render: (row) => row.total_tokens || "-" },
+            { title: "扣费", render: (row) => (row.cost_cents == null ? "-" : yuan(row.cost_cents)) },
+            { title: "错误", render: (row) => html(row.error_message || "-") },
+          ],
+          state.logs,
+        );
+
+        $("ledgerTable").innerHTML = table(
+          [
+            { title: "时间", render: (row) => dateShort(row.created_at) },
+            { title: "客户", key: "customer_name" },
+            { title: "类型", key: "type" },
+            { title: "金额", render: (row) => yuan(row.amount_cents) },
+            { title: "余额", render: (row) => yuan(row.balance_after_cents) },
+            { title: "备注", key: "note" },
+          ],
+          state.ledger,
+        );
+
+        $("operationLogsTable").innerHTML = table(
+          [
+            { title: "时间", render: (row) => dateShort(row.created_at) },
+            { title: "管理员", key: "admin_username" },
+            { title: "操作", render: (row) => actionName(row.action) },
+            { title: "对象", render: (row) => row.target_type ? `${html(row.target_type)} #${html(row.target_id || "-")}` : "-" },
+            { title: "详情", render: (row) => html(row.details || "-") },
+            { title: "IP", render: (row) => html(row.ip || "-") },
+          ],
+          state.operationLogs || [],
+        );
+        showAdminPage(currentAdminPage);
+      }
+
+      async function refreshWithFeedback() {
+        $("refreshBtn").disabled = true;
+        $("refreshBtn").textContent = "刷新中...";
+        $("refreshStatus").classList.remove("hidden", "error");
+        $("refreshStatus").textContent = "正在刷新";
+        try {
+          await refresh();
+          $("refreshStatus").textContent = `已刷新 ${new Date().toLocaleTimeString()}`;
+        } catch (error) {
+          $("refreshStatus").classList.add("error");
+          $("refreshStatus").textContent = `刷新失败：${error.message}`;
+        } finally {
+          $("refreshBtn").disabled = false;
+          $("refreshBtn").textContent = "刷新";
+        }
+      }
+
+      async function boot() {
+        const me = await api("/admin/api/me");
+        currentUser = me.username || "";
+        $("headerMeta").textContent = me.loggedIn ? `当前管理员：${currentUser}` : "本地中转站运营面板";
+        $("profileUsername").value = currentUser;
+        $("loginPanel").classList.toggle("hidden", me.loggedIn);
+        $("appPanel").classList.toggle("hidden", !me.loggedIn);
+        $("logoutBtn").classList.toggle("hidden", !me.loggedIn);
+        $("refreshBtn").classList.toggle("hidden", !me.loggedIn);
+        $("backupBtn").classList.toggle("hidden", !me.loggedIn);
+        $("refreshStatus").classList.toggle("hidden", !me.loggedIn);
+        const warnings = me.securityWarnings || [];
+        $("securityWarnings").classList.toggle("hidden", !me.loggedIn || !warnings.length);
+        $("securityWarnings").innerHTML = warnings.length
+          ? `<strong>安全提示：</strong>${warnings.map((item) => `<div>${html(item)}</div>`).join("")}`
+          : "";
+        if (me.loggedIn) {
+          showAdminPage(currentAdminPage);
+          await refresh();
+          showAdminPage(currentAdminPage);
+        }
+      }
+
+      $("loginBtn").onclick = async () => {
+        $("loginStatus").textContent = "";
+        try {
+          await api("/admin/api/login", {
+            method: "POST",
+            body: JSON.stringify({
+              username: $("username").value,
+              password: $("password").value,
+            }),
+          });
+          await boot();
+        } catch (error) {
+          $("loginStatus").textContent = error.message;
+        }
+      };
+
+      $("refreshBtn").onclick = refreshWithFeedback;
+      document.querySelectorAll("[data-admin-nav]").forEach((link) => {
+        link.onclick = (event) => {
+          event.preventDefault();
+          showAdminPage(link.dataset.adminNav);
+        };
+      });
+
+      $("backupBtn").onclick = async () => {
+        const confirmed = await showConfirm(
+          "数据库备份包含客户、余额、Key 密文和调用记录等敏感数据。确定下载吗？",
+          "下载数据库备份",
+        );
+        if (!confirmed) return;
+
+        const response = await fetch("/admin/api/backup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ confirm: "DOWNLOAD_BACKUP" }),
+        });
+        if (!response.ok) {
+          const data = await response.json().catch(() => ({}));
+          await showAlert(typeof data.error === "string" ? data.error : "备份下载失败");
+          return;
+        }
+        const blob = await response.blob();
+        const disposition = response.headers.get("content-disposition") || "";
+        const match = disposition.match(/filename="?([^"]+)"?/i);
+        const filename = match?.[1] || "api-relay-backup.sqlite";
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        link.click();
+        URL.revokeObjectURL(url);
+      };
+
+      $("applyFiltersBtn").onclick = async () => {
+        $("filterStatus").textContent = "筛选已应用";
+        await refresh();
+      };
+
+      $("clearFiltersBtn").onclick = async () => {
+        $("customerSearch").value = "";
+        $("startDate").value = "";
+        $("endDate").value = "";
+        $("filterStatus").textContent = "筛选已清空";
+        await refresh();
+      };
+
+      $("customerSearch").addEventListener("keydown", async (event) => {
+        if (event.key === "Enter") {
+          $("filterStatus").textContent = "筛选已应用";
+          await refresh();
+        }
+      });
+
+      $("logoutBtn").onclick = async () => {
+        await api("/admin/api/logout", { method: "POST", body: "{}" });
+        location.reload();
+      };
+
+      $("exportLogsBtn").onclick = () => {
+        exportCsv(
+          "call-logs.csv",
+          [
+            { title: "时间", value: (row) => dateShort(row.created_at) },
+            { title: "客户", key: "customer_name" },
+            { title: "模型", key: "model_name" },
+            { title: "渠道", key: "upstream_channel_name" },
+            { title: "状态", key: "status" },
+            { title: "HTTP", key: "http_status" },
+            { title: "Token 明细", value: tokenBreakdown },
+            { title: "Token", key: "total_tokens" },
+            { title: "扣费(元)", value: (row) => (Number(row.cost_cents || 0) / 100).toFixed(2) },
+            { title: "错误", key: "error_message" },
+          ],
+          state.logs,
+        );
+      };
+
+      $("exportLedgerBtn").onclick = () => {
+        exportCsv(
+          "balance-ledger.csv",
+          [
+            { title: "时间", value: (row) => dateShort(row.created_at) },
+            { title: "客户", key: "customer_name" },
+            { title: "类型", key: "type" },
+            { title: "金额(元)", value: (row) => (Number(row.amount_cents || 0) / 100).toFixed(2) },
+            { title: "余额(元)", value: (row) => (Number(row.balance_after_cents || 0) / 100).toFixed(2) },
+            { title: "备注", key: "note" },
+          ],
+          state.ledger,
+        );
+      };
+
+      $("exportCustomerStatsBtn").onclick = () => {
+        exportCsv(
+          "customer-finance.csv",
+          [
+            { title: "客户", key: "customer_name" },
+            { title: "调用", key: "total_calls" },
+            { title: "成功", key: "succeeded_calls" },
+            { title: "失败", key: "failed_calls" },
+            { title: "Token 明细", value: tokenBreakdown },
+            { title: "总 Token", key: "total_tokens" },
+            { title: "收入(元)", value: (row) => (Number(row.revenue_cents || 0) / 100).toFixed(2) },
+            { title: "成本(元)", key: "cost_yuan" },
+            { title: "毛利(元)", key: "profit_yuan" },
+            { title: "毛利率", value: (row) => row.profit_rate_percent == null ? "" : `${row.profit_rate_percent}%` },
+            { title: "余额(元)", value: (row) => (Number(row.balance_cents || 0) / 100).toFixed(2) },
+          ],
+          state.customerStats || [],
+        );
+      };
+
+      $("closeCustomerDetailBtn").onclick = () => {
+        $("customerDetailPanel").classList.add("hidden");
+        currentDetailCustomerId = null;
+      };
+
+      $("saveCustomerLoginBtn").onclick = async () => {
+        if (!currentDetailCustomerId) return;
+        $("customerLoginStatus").classList.remove("error");
+        $("customerLoginStatus").textContent = "";
+        try {
+          await api(`/admin/api/customers/${currentDetailCustomerId}/login`, {
+            method: "POST",
+            body: JSON.stringify({
+              loginUsername: $("detailLoginUsername").value,
+              loginPassword: $("detailLoginPassword").value,
+            }),
+          });
+          $("detailLoginPassword").value = "";
+          $("customerLoginStatus").textContent = "客户登录账号已保存";
+          await refresh();
+          await showCustomerDetail(currentDetailCustomerId);
+        } catch (error) {
+          $("customerLoginStatus").classList.add("error");
+          $("customerLoginStatus").textContent = error.message;
+        }
+      };
+
+      $("toggleCustomerLoginFrozenBtn").onclick = async () => {
+        if (!currentDetailCustomerId) return;
+        const customer = state.customers.find((item) => item.id === currentDetailCustomerId);
+        const nextFrozen = !Boolean(customer?.login_frozen);
+        const confirmed = await showConfirm(
+          nextFrozen
+            ? "确定冻结这个客户的客户中心登录吗？冻结后客户不能再登录客户中心，但余额、Key、日志和流水都会保留。"
+            : "确定解冻这个客户的客户中心登录吗？解冻后客户可以继续用原账号密码登录客户中心。",
+          nextFrozen ? "冻结客户中心登录" : "解冻客户中心登录",
+        );
+        if (!confirmed) return;
+        $("customerLoginStatus").classList.remove("error");
+        $("customerLoginStatus").textContent = "";
+        try {
+          await api(`/admin/api/customers/${currentDetailCustomerId}/login/freeze`, {
+            method: "POST",
+            body: JSON.stringify({ frozen: nextFrozen }),
+          });
+          $("customerLoginStatus").textContent = nextFrozen
+            ? "客户中心登录已冻结"
+            : "客户中心登录已解冻";
+          await refresh();
+          await showCustomerDetail(currentDetailCustomerId);
+        } catch (error) {
+          $("customerLoginStatus").classList.add("error");
+          $("customerLoginStatus").textContent = error.message;
+        }
+      };
+
+      $("saveCustomerGroupForCustomerBtn").onclick = async () => {
+        if (!currentDetailCustomerId) return;
+        $("customerGroupDetailStatus").textContent = "";
+        $("customerGroupDetailStatus").classList.remove("error");
+        try {
+          await api(`/admin/api/customers/${currentDetailCustomerId}/group`, {
+            method: "POST",
+            body: JSON.stringify({ groupId: Number($("detailCustomerGroup").value || 1) }),
+          });
+          $("customerGroupDetailStatus").textContent = "客户分组已保存";
+          await refresh();
+          await showCustomerDetail(currentDetailCustomerId);
+        } catch (error) {
+          $("customerGroupDetailStatus").classList.add("error");
+          $("customerGroupDetailStatus").textContent = error.message;
+        }
+      };
+
+      $("saveProfileBtn").onclick = async () => {
+        $("profileStatus").textContent = "";
+        $("profileStatus").classList.remove("error");
+        try {
+          const result = await api("/admin/api/profile", {
+            method: "POST",
+            body: JSON.stringify({
+              username: $("profileUsername").value,
+              currentPassword: $("profileCurrentPassword").value,
+              newPassword: $("profileNewPassword").value,
+              confirmPassword: $("profileConfirmPassword").value,
+            }),
+          });
+          currentUser = result.username;
+          $("profileCurrentPassword").value = "";
+          $("profileNewPassword").value = "";
+          $("profileConfirmPassword").value = "";
+          $("profileStatus").textContent = "管理员账号已保存";
+          await boot();
+        } catch (error) {
+          $("profileStatus").classList.add("error");
+          $("profileStatus").textContent = error.message;
+        }
+      };
+
+      $("savePaymentSettingsBtn").onclick = async () => {
+        $("paymentSettingsStatus").textContent = "";
+        $("paymentSettingsStatus").classList.remove("error");
+        try {
+          await api("/admin/api/payment-settings", {
+            method: "POST",
+            body: JSON.stringify({
+              method: $("paymentMethod").value,
+              payeeName: $("paymentPayeeName").value,
+              accountInfo: $("paymentAccountInfo").value,
+              qrImageUrl: $("paymentQrImageUrl").value,
+              instructions: $("paymentInstructions").value,
+              minRechargeYuan: $("paymentMinRecharge").value || "0",
+              isActive: $("paymentActive").value === "1",
+            }),
+          });
+          $("paymentSettingsStatus").textContent = "支付设置已保存";
+          await refresh();
+        } catch (error) {
+          $("paymentSettingsStatus").classList.add("error");
+          $("paymentSettingsStatus").textContent = error.message;
+        }
+      };
+
+      $("createCustomerBtn").onclick = async () => {
+        $("customerStatus").textContent = "";
+        try {
+          await api("/admin/api/customers", {
+            method: "POST",
+            body: JSON.stringify({
+              name: $("customerName").value,
+              loginUsername: $("customerLoginUsername").value,
+              loginPassword: $("customerLoginPassword").value,
+              groupId: Number($("customerGroup").value || 1),
+            }),
+          });
+          $("customerName").value = "";
+          $("customerLoginUsername").value = "";
+          $("customerLoginPassword").value = "";
+          $("customerStatus").textContent = "客户已创建";
+          await refresh();
+        } catch (error) {
+          $("customerStatus").textContent = error.message;
+        }
+      };
+
+      let editingCustomerGroupId = null;
+
+      $("newCustomerGroupBtn").onclick = () => {
+        editingCustomerGroupId = null;
+        $("customerGroupName").value = "";
+        $("customerGroupMultiplier").value = "1";
+        $("customerGroupDefault").value = "0";
+        $("customerGroupStatus").textContent = "";
+        $("customerGroupName").focus();
+      };
+
+      $("saveCustomerGroupBtn").onclick = async () => {
+        $("customerGroupStatus").textContent = "";
+        $("customerGroupStatus").classList.remove("error");
+        try {
+          await api("/admin/api/customer-groups", {
+            method: "POST",
+            body: JSON.stringify({
+              id: editingCustomerGroupId,
+              name: $("customerGroupName").value,
+              priceMultiplier: $("customerGroupMultiplier").value || "1",
+              isDefault: $("customerGroupDefault").value === "1",
+            }),
+          });
+          $("customerGroupStatus").textContent = "客户分组已保存";
+          editingCustomerGroupId = null;
+          await refresh();
+          showAdminPage("customers");
+        } catch (error) {
+          $("customerGroupStatus").classList.add("error");
+          $("customerGroupStatus").textContent = error.message;
+        }
+      };
+
+      $("rechargeBtn").onclick = async () => {
+        $("rechargeStatus").textContent = "";
+        try {
+          await api(`/admin/api/customers/${$("rechargeCustomer").value}/recharge`, {
+            method: "POST",
+            body: JSON.stringify({
+              amount: $("rechargeAmount").value,
+              note: $("rechargeNote").value || "手动充值",
+            }),
+          });
+          $("rechargeAmount").value = "";
+          $("rechargeStatus").textContent = "充值完成";
+          await refresh();
+        } catch (error) {
+          $("rechargeStatus").textContent = error.message;
+        }
+      };
+
+      $("createKeyBtn").onclick = async () => {
+        $("keyStatus").textContent = "";
+        $("newKeyBox").classList.add("hidden");
+        try {
+          const result = await api(`/admin/api/customers/${$("keyCustomer").value}/keys`, {
+            method: "POST",
+            body: JSON.stringify({ name: $("keyName").value || "默认 Key" }),
+          });
+          $("newKeyBox").textContent = result.apiKey;
+          $("newKeyBox").classList.remove("hidden");
+          $("keyStatus").textContent = "请立刻保存这个 Key，刷新后不会再显示明文。";
+          await refresh();
+        } catch (error) {
+          $("keyStatus").textContent = error.message;
+        }
+      };
+
+      $("newModelBtn").onclick = () => {
+        $("modelPublicName").value = "";
+        $("modelUpstreamName").value = "";
+        $("modelProvider").value = "deepseek";
+        $("cacheHitInputPrice").value = "";
+        $("inputPrice").value = "";
+        $("outputPrice").value = "";
+        $("upstreamCacheHitInputCost").value = "";
+        $("upstreamInputCost").value = "";
+        $("upstreamOutputCost").value = "";
+        $("modelActive").value = "1";
+        $("modelPublicName").focus();
+      };
+
+      $("newChannelBtn").onclick = () => {
+        editingChannelId = null;
+        $("channelName").value = "";
+        $("channelProvider").value = "deepseek";
+        $("channelProtocol").value = channelProtocolFilter;
+        $("channelBaseUrl").value = providerBaseUrls.deepseek;
+        $("channelApiKey").value = "";
+        $("channelModels").value = "";
+        $("channelPriority").value = "0";
+        $("channelActive").value = "1";
+        $("channelStatus").textContent = "新建渠道时需要填写 API Key。";
+        $("channelName").focus();
+      };
+
+      $("channelProvider").onchange = () => {
+        const suggested = providerBaseUrls[$("channelProvider").value];
+        if (suggested && (!$("channelBaseUrl").value || Object.values(providerBaseUrls).includes($("channelBaseUrl").value))) {
+          $("channelBaseUrl").value = suggested;
+        }
+      };
+
+      document.querySelectorAll("[data-channel-protocol-filter]").forEach((button) => {
+        button.onclick = () => {
+          channelProtocolFilter = button.dataset.channelProtocolFilter || "openai-compatible";
+          $("channelProtocol").value = channelProtocolFilter;
+          $("channelStatus").classList.remove("error");
+          $("channelStatus").textContent = `已切换到 ${protocolLabel(channelProtocolFilter)} 渠道。`;
+          refresh();
+        };
+      });
+
+      $("testAllChannelsBtn").onclick = async () => {
+        $("channelStatus").classList.remove("error");
+        $("channelStatus").textContent = "正在测试全部启用渠道...";
+        $("testAllChannelsBtn").disabled = true;
+        try {
+          const result = await api("/admin/api/channels/test-all", {
+            method: "POST",
+            body: "{}",
+          });
+          $("channelStatus").textContent = `测试完成：共 ${result.total} 个，成功 ${result.succeeded} 个，失败 ${result.failed} 个`;
+          await refresh();
+          showAdminPage("channels");
+        } catch (error) {
+          $("channelStatus").classList.add("error");
+          $("channelStatus").textContent = error.message;
+          await refresh();
+          showAdminPage("channels");
+        } finally {
+          $("testAllChannelsBtn").disabled = false;
+        }
+      };
+
+      $("saveChannelMonitorBtn").onclick = async () => {
+        $("channelMonitorStatus").classList.remove("error");
+        $("channelMonitorStatus").textContent = "";
+        try {
+          await api("/admin/api/channel-monitor-settings", {
+            method: "POST",
+            body: JSON.stringify({
+              enabled: $("channelMonitorEnabled").value === "1",
+              intervalMinutes: Number($("channelMonitorInterval").value || 5),
+            }),
+          });
+          $("channelMonitorStatus").textContent = "渠道自动检测设置已保存";
+          await refresh();
+          showAdminPage("channels");
+        } catch (error) {
+          $("channelMonitorStatus").classList.add("error");
+          $("channelMonitorStatus").textContent = error.message;
+        }
+      };
+
+      $("createAnnouncementBtn").onclick = async () => {
+        $("announcementStatus").classList.remove("error");
+        $("announcementStatus").textContent = "";
+        try {
+          await api("/admin/api/announcements", {
+            method: "POST",
+            body: JSON.stringify({
+              title: $("announcementTitle").value,
+              content: $("announcementContent").value,
+              isActive: $("announcementActive").value === "1",
+            }),
+          });
+          $("announcementTitle").value = "";
+          $("announcementContent").value = "";
+          $("announcementActive").value = "1";
+          $("announcementStatus").textContent = "公告已发布";
+          await refresh();
+        } catch (error) {
+          $("announcementStatus").classList.add("error");
+          $("announcementStatus").textContent = error.message;
+        }
+      };
+
+      window.toggleAnnouncement = async (id, active) => {
+        await api(`/admin/api/announcements/${id}/toggle`, {
+          method: "POST",
+          body: JSON.stringify({ active: Boolean(active) }),
+        });
+        await refresh();
+      };
+
+      window.deleteAnnouncement = async (id, title) => {
+        const confirmed = await showConfirm(
+          `确定删除公告“${title}”吗？删除后用户端不会再看到这条公告。`,
+          "删除公告",
+        );
+        if (!confirmed) return;
+        await api(`/admin/api/announcements/${id}/delete`, {
+          method: "POST",
+          body: JSON.stringify({}),
+        });
+        await refresh();
+      };
+
+      window.setFeedbackStatus = async (id, status) => {
+        await api(`/admin/api/feedback/${id}/status`, {
+          method: "POST",
+          body: JSON.stringify({ status }),
+        });
+        await refresh();
+      };
+
+      window.reviewRechargeRequest = async (id, status) => {
+        const approved = status === "approved";
+        const note = await showInput(
+          approved
+            ? "确认通过这笔充值申请吗？通过后会立即增加客户余额。"
+            : "确认拒绝这笔充值申请吗？拒绝后不会入账。",
+          "",
+          "审核备注（可选）",
+          approved ? "通过充值申请" : "拒绝充值申请",
+        );
+        if (note === null) return;
+        await api(`/admin/api/recharge-requests/${id}/status`, {
+          method: "POST",
+          body: JSON.stringify({ status, adminNote: note }),
+        });
+        await refresh();
+        showAdminPage("finance");
+      };
+
+      $("saveChannelBtn").onclick = async () => {
+        $("channelStatus").classList.remove("error");
+        $("channelStatus").textContent = "";
+        try {
+          await api("/admin/api/channels", {
+            method: "POST",
+            body: JSON.stringify({
+              id: editingChannelId,
+              name: $("channelName").value,
+              provider: $("channelProvider").value,
+              protocol: $("channelProtocol").value,
+              baseUrl: $("channelBaseUrl").value,
+              apiKey: $("channelApiKey").value,
+              models: $("channelModels").value,
+              priority: Number($("channelPriority").value || 0),
+              isActive: $("channelActive").value === "1",
+            }),
+          });
+          $("channelApiKey").value = "";
+          $("channelStatus").textContent = "渠道已保存";
+          editingChannelId = null;
+          await refresh();
+          showAdminPage("channels");
+        } catch (error) {
+          $("channelStatus").classList.add("error");
+          $("channelStatus").textContent = error.message;
+        }
+      };
+
+      $("saveModelBtn").onclick = async () => {
+        $("modelStatus").textContent = "";
+        try {
+          await api("/admin/api/models", {
+            method: "POST",
+            body: JSON.stringify({
+              publicName: $("modelPublicName").value,
+              upstreamName: $("modelUpstreamName").value,
+              provider: $("modelProvider").value,
+              cacheHitInputPriceYuan: $("cacheHitInputPrice").value,
+              inputPriceYuan: $("inputPrice").value,
+              outputPriceYuan: $("outputPrice").value,
+              upstreamCacheHitInputCostYuan: $("upstreamCacheHitInputCost").value || "0",
+              upstreamInputCostYuan: $("upstreamInputCost").value || "0",
+              upstreamOutputCostYuan: $("upstreamOutputCost").value || "0",
+              isActive: $("modelActive").value === "1",
+            }),
+          });
+          $("modelStatus").textContent = "模型已保存";
+          await refresh();
+        } catch (error) {
+          $("modelStatus").textContent = error.message;
+        }
+      };
+
+      window.deleteModel = async (id, name) => {
+        const confirmed = await showConfirm(
+          `确定删除模型「${name}」吗？如果已有历史调用记录，系统会隐藏并禁用它，历史账单仍会保留。`,
+          "删除模型",
+        );
+        if (!confirmed) return;
+        const result = await api(`/admin/api/models/${id}/delete`, { method: "POST", body: "{}" });
+        await showAlert(result.mode === "soft" ? "模型已隐藏并禁用，历史记录已保留" : "模型已删除");
+        await refresh();
+        showAdminPage("models");
+      };
+
+      ["calcModel", "calcCustomerGroup", "calcCacheHitTokens", "calcCacheMissTokens", "calcCompletionTokens"].forEach((id) => {
+        $(id).addEventListener("input", renderPriceCalculator);
+        $(id).addEventListener("change", renderPriceCalculator);
+      });
+
+      window.quickRecharge = (customerId) => {
+        showAdminPage("customers");
+        $("rechargeCustomer").value = String(customerId);
+        $("rechargeAmount").focus();
+      };
+
+      window.quickKey = (customerId) => {
+        showAdminPage("customers");
+        $("keyCustomer").value = String(customerId);
+        $("keyName").focus();
+      };
+
+      function renderCustomerDetailLedger() {
+        const detail = currentCustomerDetail;
+        if (!detail) return;
+        const columns = [
+          { title: "时间", render: (row) => dateShort(row.created_at) },
+          { title: "类型", key: "type" },
+          { title: "金额", render: (row) => yuan(row.amount_cents) },
+          { title: "余额", render: (row) => yuan(row.balance_after_cents) },
+        ];
+        const page = pageRows(detail.ledger, customerDetailPagination.ledger);
+        customerDetailPagination.ledger = page.page;
+        $("customerLedgerTable").innerHTML = table(columns, page.rows);
+        $("customerLedgerPager").innerHTML = pagerHtml("ledger", page.page, page.totalPages, page.total);
+      }
+
+      function renderCustomerDetailLogs() {
+        const detail = currentCustomerDetail;
+        if (!detail) return;
+        const columns = [
+          { title: "时间", render: (row) => dateShort(row.created_at) },
+          { title: "模型", key: "model_name" },
+          { title: "渠道", render: (row) => html(row.upstream_channel_name || "-") },
+          { title: "状态", key: "status" },
+          { title: "Token 明细", render: tokenBreakdown },
+          { title: "Token", render: (row) => row.total_tokens || "-" },
+          { title: "扣费", render: (row) => row.cost_cents == null ? "-" : yuan(row.cost_cents) },
+          { title: "错误", render: (row) => html(row.error_message || "-") },
+        ];
+        const page = pageRows(detail.logs, customerDetailPagination.logs);
+        customerDetailPagination.logs = page.page;
+        $("customerLogsTable").innerHTML = table(columns, page.rows);
+        $("customerLogsPager").innerHTML = pagerHtml("logs", page.page, page.totalPages, page.total);
+      }
+
+      window.changeCustomerDetailPage = (type, page) => {
+        if (type === "ledger") {
+          customerDetailPagination.ledger = page;
+          renderCustomerDetailLedger();
+        }
+        if (type === "logs") {
+          customerDetailPagination.logs = page;
+          renderCustomerDetailLogs();
+        }
+      };
+
+      window.showCustomerDetail = async (customerId) => {
+        showAdminPage("customers");
+        const detail = await api(`/admin/api/customers/${customerId}/detail`);
+        currentDetailCustomerId = customerId;
+        currentCustomerDetail = detail;
+        customerDetailPagination.ledger = 1;
+        customerDetailPagination.logs = 1;
+        $("customerDetailPanel").classList.remove("hidden");
+        $("customerDetailTitle").textContent = `客户详情：${detail.customer.name}`;
+        $("customerDetailMeta").textContent = `余额 ${yuan(detail.customer.balance_cents)} / 冻结 ${yuan(detail.customer.frozen_cents)} / 登录账号 ${detail.customer.login_username || "未开通"} / 客户中心 ${detail.customer.login_username ? (detail.customer.login_frozen ? "已冻结" : "可登录") : "未开通"} / 最后登录 ${dateShort(detail.customer.last_login_at)}`;
+        $("detailLoginUsername").value = detail.customer.login_username || "";
+        $("detailLoginPassword").value = "";
+        $("detailCustomerGroup").innerHTML = customerGroupOptions(detail.customer.group_id);
+        $("toggleCustomerLoginFrozenBtn").disabled = !detail.customer.login_username;
+        $("toggleCustomerLoginFrozenBtn").textContent = detail.customer.login_frozen
+          ? "解冻客户中心登录"
+          : "冻结客户中心登录";
+        $("toggleCustomerLoginFrozenBtn").classList.toggle("danger", !detail.customer.login_frozen);
+        $("toggleCustomerLoginFrozenBtn").classList.toggle("secondary", Boolean(detail.customer.login_frozen));
+        $("customerLoginStatus").textContent = detail.customer.login_username
+          ? detail.customer.login_frozen
+            ? "客户中心登录已冻结。可解冻，或填写新密码后保存。"
+            : "填写新密码后保存即可重置客户密码。"
+          : "填写登录账号和密码后保存，即可开通客户登录。";
+        $("customerLoginStatus").classList.remove("error");
+        $("customerStatsGrid").innerHTML = [
+          ["调用次数", detail.usage.total_calls || 0],
+          ["成功调用", detail.usage.succeeded_calls || 0],
+          ["失败调用", detail.usage.failed_calls || 0],
+          ["累计 Token", detail.usage.total_tokens || 0],
+          ["累计扣费", yuan(detail.usage.total_cost_cents)],
+          ["累计充值", yuan(detail.finance.total_recharge_cents)],
+          ["上游成本", yuanText(detail.usage.upstream_cost_yuan)],
+          ["累计毛利", yuanText(detail.usage.profit_yuan)],
+          ["毛利率", detail.usage.profit_rate_percent == null ? "-" : `${detail.usage.profit_rate_percent}%`],
+          ["Key", `${detail.keyStats.active_keys || 0}/${detail.keyStats.total_keys || 0}`],
+          ["客户中心", detail.customer.login_username ? (detail.customer.login_frozen ? "已冻结" : "可登录") : "未开通"],
+          ["客户分组", `${detail.customer.group_name || "默认分组"} / ${multiplierText(detail.customer.price_multiplier_bps)}x`],
+        ]
+          .map(
+            ([label, value]) =>
+              `<div class="stat"><div class="label">${html(label)}</div><div class="value">${html(value)}</div></div>`,
+          )
+          .join("");
+
+        $("customerKeysTable").innerHTML = table(
+          [
+            {
+              title: "Key 信息",
+              render: (row) =>
+                `<div class="key-meta">
+                  <strong>${html(row.name)}</strong><br />
+                  <span class="muted">${html(row.key_preview)}</span>
+                </div>`,
+            },
+            {
+              title: "完整 Key",
+              render: (row) => row.full_key ? `<div class="key-cell"><div class="copy-box">${html(row.full_key)}</div></div>` : '<span class="muted">旧 Key 无法恢复</span>',
+            },
+            {
+              title: "状态与限制",
+              render: (row) =>
+                `<div class="limit-meta">
+                  ${badge(row.is_active)}
+                  <span class="muted">限速：</span>${
+                    Number(row.rate_limit_per_minute || 0) > 0
+                      ? `${row.rate_limit_per_minute} 次/分钟`
+                      : "不限速"
+                  }<br />
+                  <span class="muted">额度：</span><br />${keyQuotaLines(row)}<br />
+                  <span class="muted">模型：</span>${html(row.allowed_models || "不限")}<br />
+                  <span class="muted">输出：</span>${Number(row.max_tokens_limit || 0) > 0 ? row.max_tokens_limit : "不限"}
+                </div>`,
+            },
+          ],
+          detail.keys,
+        );
+
+        renderCustomerDetailLedger();
+        renderCustomerDetailLogs();
+        $("customerDetailPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+
+      window.editCustomerGroup = (id) => {
+        const group = (state.customerGroups || []).find((item) => item.id === id);
+        if (!group) return;
+        editingCustomerGroupId = id;
+        $("customerGroupName").value = group.name;
+        $("customerGroupMultiplier").value = multiplierText(group.price_multiplier_bps);
+        $("customerGroupDefault").value = String(group.is_default ? 1 : 0);
+        $("customerGroupStatus").textContent = `正在编辑：${group.name}`;
+        $("customerGroupName").focus();
+      };
+
+      window.editModel = (id) => {
+        const model = state.models.find((item) => item.id === id);
+        if (!model) return;
+        showAdminPage("models");
+        $("modelPublicName").value = model.public_name;
+        $("modelUpstreamName").value = model.upstream_name;
+        $("modelProvider").value = model.provider || "deepseek";
+        $("cacheHitInputPrice").value = Number(model.cache_hit_input_price_yuan_per_million).toString();
+        $("inputPrice").value = Number(model.input_price_yuan_per_million).toString();
+        $("outputPrice").value = Number(model.output_price_yuan_per_million).toString();
+        $("upstreamCacheHitInputCost").value = Number(model.upstream_cache_hit_input_cost_yuan_per_million || 0).toString();
+        $("upstreamInputCost").value = Number(model.upstream_input_cost_yuan_per_million || 0).toString();
+        $("upstreamOutputCost").value = Number(model.upstream_output_cost_yuan_per_million || 0).toString();
+        $("modelActive").value = model.is_active ? "1" : "0";
+        $("modelPublicName").focus();
+      };
+
+      window.editChannel = (id) => {
+        const channel = state.channels.find((item) => item.id === id);
+        if (!channel) return;
+        editingChannelId = id;
+        showAdminPage("channels");
+        $("channelName").value = channel.name;
+        $("channelProvider").value = channel.provider;
+        $("channelProtocol").value = channel.protocol || "openai-compatible";
+        $("channelBaseUrl").value = channel.base_url;
+        $("channelApiKey").value = channel.full_api_key || "";
+        $("channelModels").value = channel.models || "";
+        $("channelPriority").value = String(channel.priority || 0);
+        $("channelActive").value = channel.is_active ? "1" : "0";
+        $("channelStatus").textContent = channel.full_api_key
+          ? "已带出当前 API Key，可直接修改后保存。"
+          : "旧渠道没有可恢复的完整 API Key，需要重新输入。";
+        $("channelName").focus();
+      };
+
+      window.testChannel = async (id) => {
+        const channel = state.channels.find((item) => item.id === id);
+        $("channelStatus").classList.remove("error");
+        $("channelStatus").textContent = `正在测试 ${channel?.name || "渠道"}...`;
+        try {
+          const result = await api(`/admin/api/channels/${id}/test`, {
+            method: "POST",
+            body: "{}",
+          });
+          $("channelStatus").textContent = result.message || "渠道测试成功";
+          await refresh();
+          showAdminPage("channels");
+        } catch (error) {
+          $("channelStatus").classList.add("error");
+          $("channelStatus").textContent = error.message;
+          await refresh();
+          showAdminPage("channels");
+        }
+      };
+
+      window.toggleChannel = async (id, active) => {
+        await api(`/admin/api/channels/${id}/toggle`, {
+          method: "POST",
+          body: JSON.stringify({ active: Boolean(active) }),
+        });
+        await refresh();
+        showAdminPage("channels");
+      };
+
+      window.deleteChannel = async (id, name) => {
+        const confirmed = await showConfirm(
+          `确定删除上游渠道「${name}」吗？删除后不会再使用这个渠道转发。`,
+          "删除上游渠道",
+        );
+        if (!confirmed) return;
+        await api(`/admin/api/channels/${id}/delete`, { method: "POST", body: "{}" });
+        await refresh();
+        showAdminPage("channels");
+      };
+
+      window.toggleCustomer = async (id) => {
+        await api(`/admin/api/customers/${id}/toggle`, { method: "POST", body: "{}" });
+        await refresh();
+      };
+
+      window.copyText = async (text) => {
+        await navigator.clipboard.writeText(text);
+        await showAlert("复制成功");
+      };
+
+      window.renameKey = async (id, currentName) => {
+        const name = await showInput("请输入新的 Key 名称。", currentName, "Key 名称", "重命名 Key");
+        if (name === null) return;
+        if (!name.trim()) {
+          await showAlert("Key 名称不能为空");
+          return;
+        }
+        await api(`/admin/api/keys/${id}/rename`, {
+          method: "POST",
+          body: JSON.stringify({ name }),
+        });
+        await refresh();
+      };
+
+      window.editKeyRateLimit = async (id, currentLimit) => {
+        const input = await showInput("请输入每分钟请求上限，0 表示不限速。", String(currentLimit || 0), "每分钟请求上限", "修改 Key 限速");
+        if (input === null) return;
+        const limit = Number(input);
+        if (!Number.isInteger(limit) || limit < 0) {
+          await showAlert("请输入大于等于 0 的整数");
+          return;
+        }
+        await api(`/admin/api/keys/${id}/rate-limit`, {
+          method: "POST",
+          body: JSON.stringify({ rateLimitPerMinute: limit }),
+        });
+        await refresh();
+      };
+
+      window.editKeyLimits = async (id) => {
+        const key = state.keys.find((item) => item.id === id);
+        if (!key) return;
+        editingKeyLimitId = id;
+        $("keyLimitsTitle").textContent = `#${key.id} / ${key.customer_name} / ${key.name}`;
+        $("limitDailyQuota").value = yuanInput(key.daily_quota_cents);
+        $("limitMonthlyQuota").value = yuanInput(key.monthly_quota_cents);
+        $("limitTotalQuota").value = yuanInput(key.total_quota_cents);
+        $("limitAllowedModels").value = key.allowed_models || "";
+        $("limitMaxTokens").value = String(key.max_tokens_limit || 0);
+        $("keyLimitsStatus").textContent = "0 表示不限；允许模型留空表示不限。";
+        $("keyLimitsStatus").classList.remove("error");
+        $("keyLimitsModal").classList.remove("hidden");
+        $("limitDailyQuota").focus();
+      };
+
+      function closeKeyLimitsModal() {
+        editingKeyLimitId = null;
+        $("keyLimitsModal").classList.add("hidden");
+      }
+
+      $("closeKeyLimitsBtn").onclick = closeKeyLimitsModal;
+      $("cancelKeyLimitsBtn").onclick = closeKeyLimitsModal;
+      $("keyLimitsModal").onclick = (event) => {
+        if (event.target === $("keyLimitsModal")) closeKeyLimitsModal();
+      };
+
+      $("saveKeyLimitsBtn").onclick = async () => {
+        if (!editingKeyLimitId) return;
+        $("keyLimitsStatus").classList.remove("error");
+        $("keyLimitsStatus").textContent = "";
+
+        const maxTokensLimit = Number($("limitMaxTokens").value || 0);
+        if (!Number.isInteger(maxTokensLimit) || maxTokensLimit < 0) {
+          $("keyLimitsStatus").classList.add("error");
+          $("keyLimitsStatus").textContent = "max_tokens 上限必须是大于等于 0 的整数";
+          return;
+        }
+
+        try {
+          await api(`/admin/api/keys/${editingKeyLimitId}/limits`, {
+            method: "POST",
+            body: JSON.stringify({
+              dailyQuotaYuan: $("limitDailyQuota").value || "0",
+              monthlyQuotaYuan: $("limitMonthlyQuota").value || "0",
+              totalQuotaYuan: $("limitTotalQuota").value || "0",
+              allowedModels: $("limitAllowedModels").value,
+              maxTokensLimit,
+            }),
+          });
+          closeKeyLimitsModal();
+          await refresh();
+        } catch (error) {
+          $("keyLimitsStatus").classList.add("error");
+          $("keyLimitsStatus").textContent = error.message;
+        }
+      };
+
+      window.toggleKey = async (id, active) => {
+        await api(`/admin/api/keys/${id}/toggle`, {
+          method: "POST",
+          body: JSON.stringify({ active: Boolean(active) }),
+        });
+        await refresh();
+      };
+
+      window.deleteKey = async (id, name) => {
+        const confirmed = await showConfirm(
+          `确定删除 API Key「${name}」吗？删除后这个 Key 会立刻失效。`,
+          "删除 Key",
+        );
+        if (!confirmed) return;
+        await api(`/admin/api/keys/${id}/delete`, { method: "POST", body: "{}" });
+        await refresh();
+      };
+
+      boot().catch((error) => {
+        $("loginStatus").textContent = error.message;
+      });
+    </script>
+  </body>
+</html>
