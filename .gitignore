@@ -1,0 +1,38 @@
+# Dependencies and build output
+node_modules/
+dist/
+go/bin/
+
+# Local environment and runtime data
+.env
+.env.*
+!.env.example
+**/.env
+data/
+postgres_data/
+redis_data/
+*.db
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.log
+npm-debug.log*
+
+# Trellis / local agent framework
+.trellis/
+.spec-workflow/
+.agents/
+.codex/
+.playwright-mcp/
+AGENTS.md
+
+# External upstream projects managed outside this repository
+/sub2api/
+/new-api/
+/CPAplus/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

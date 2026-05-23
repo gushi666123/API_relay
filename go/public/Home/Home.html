@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="view-transition" content="same-origin" />
+  <title>neime api - 下一代 API 基础设施</title>
+  <meta name="description" content="高可用、低延迟、全模型支持的 neime api" />
+  <script>
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.documentElement.dataset.pageTransition = "booting";
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          document.documentElement.dataset.pageTransition ||= "entered";
+        });
+      });
+    }
+  </script>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="/static/page-transition.css" />
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/components.css?v=20260517-authcursor" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <script>
+    (function(){var t=localStorage.getItem("neime_theme")||"dark";document.documentElement.setAttribute("data-theme",t);})();
+  </script>
+</head>
+<body>
+  <div class="page-transition-shell" data-page-transition-root>
+    <!-- WebGL Background -->
+    <canvas id="bg-canvas" style="position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;"></canvas>
+
+    <!-- Decorative Perspective Grid -->
+    <div class="perspective-grid" aria-hidden="true"></div>
+
+    <!-- Navigation -->
+    <header class="glass-nav" role="banner">
+      <a href="/" class="nav-brand" aria-label="neime api 首页">neime api</a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="/docs">文档</a>
+        <a href="/status">状态</a>
+        <a href="#" rel="noopener noreferrer">GitHub</a>
+        <button id="navLoginBtn" class="nav-login-btn" type="button">登录</button>
+        <span id="navUserInfo" class="nav-user-info hidden">
+          <span id="navUsername" class="nav-username"></span>
+          <a href="/client/" class="nav-console-link">控制台</a>
+        </span>
+        <button id="themeToggleBtn" class="nav-theme-btn" type="button" title="切换主题" aria-label="切换深浅主题">
+          <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Main Content -->
+    <div class="page-wrapper">
+      <!-- Hero -->
+      <section class="hero" aria-label="首屏">
+        <div class="hero-content">
+          <h1 id="heroTitle" class="hero-title anim-ready">下一代 API 基础设施</h1>
+          <p id="heroSubtitle" class="hero-subtitle font-mono anim-ready">Next-Gen API Infrastructure</p>
+          <p id="heroDesc" class="hero-desc anim-ready">高可用 · 低延迟 · 全模型支持</p>
+          <div class="hero-ctas">
+            <div class="magnetic-wrap">
+              <a href="/client/" class="btn btn-primary">进入控制台</a>
+            </div>
+            <div class="magnetic-wrap">
+              <a href="/docs" class="btn btn-secondary">查看文档</a>
+            </div>
+            <div class="magnetic-wrap">
+              <a href="/webagent/" class="btn btn-secondary" aria-label="打开 AI 智能体">AI 智能体</a>
+            </div>
+            <div class="magnetic-wrap">
+              <a href="/pricing/" class="btn btn-secondary">价格方案</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Features Bento Grid -->
+      <section id="features" class="features-section" aria-label="功能导航">
+        <div class="container">
+          <div class="bento-grid">
+            <!-- Large Card: Docs -->
+            <a href="/docs" class="glass-card bento-item bento-item-lg card-glow-cyan anim-ready" aria-label="开发者文档">
+              <div class="card-icon-center" aria-hidden="true">
+                <div class="card-icon-halo card-icon-halo-cyan"></div>
+                <svg class="card-icon-svg" viewBox="0 0 24 24" fill="none" stroke="url(#grad-cyan)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <defs>
+                    <linearGradient id="grad-cyan" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#00f3ff"/>
+                      <stop offset="100%" stop-color="#bc13fe"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                </svg>
+              </div>
+              <span class="card-hover-label" aria-hidden="true">开发者文档</span>
+            </a>
+
+            <!-- Medium Card: Playground -->
+            <a href="/client/" class="glass-card bento-item bento-item-md card-glow-violet anim-ready" aria-label="控制台">
+              <div class="card-icon-center" aria-hidden="true">
+                <div class="card-icon-halo card-icon-halo-violet"></div>
+                <svg class="card-icon-svg" viewBox="0 0 24 24" fill="none" stroke="url(#grad-violet)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <defs>
+                    <linearGradient id="grad-violet" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#bc13fe"/>
+                      <stop offset="100%" stop-color="#ff006e"/>
+                    </linearGradient>
+                  </defs>
+                  <polyline points="4 17 10 11 4 5"/>
+                  <line x1="12" y1="19" x2="20" y2="19"/>
+                </svg>
+              </div>
+              <span class="card-hover-label" aria-hidden="true">控制台</span>
+            </a>
+
+            <!-- Small Card: Status -->
+            <a href="/status" class="glass-card bento-item bento-item-sm card-glow-pink anim-ready" aria-label="服务状态">
+              <div class="card-icon-center" aria-hidden="true">
+                <div class="card-icon-halo card-icon-halo-green"></div>
+                <svg class="card-icon-svg" viewBox="0 0 24 24" fill="none" stroke="url(#grad-green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <defs>
+                    <linearGradient id="grad-green" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#39ff14"/>
+                      <stop offset="100%" stop-color="#00f3ff"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                </svg>
+                <span class="card-status-dot" aria-hidden="true"></span>
+              </div>
+              <span class="card-hover-label" aria-hidden="true">服务状态</span>
+            </a>
+
+            <!-- Small Card: Community -->
+            <span class="glass-card bento-item bento-item-sm card-glow-green anim-ready" aria-label="开发者社区">
+              <div class="card-icon-center" aria-hidden="true">
+                <div class="card-icon-halo card-icon-halo-green2"></div>
+                <svg class="card-icon-svg" viewBox="0 0 24 24" fill="none" stroke="url(#grad-green2)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <defs>
+                    <linearGradient id="grad-green2" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#39ff14"/>
+                      <stop offset="100%" stop-color="#bc13fe"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                  <circle cx="9" cy="7" r="4"/>
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+              </div>
+              <span class="card-hover-label" aria-hidden="true">开发者社区</span>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="site-footer" role="contentinfo">
+        <div class="container">
+          <p>© 2026 neime api. All rights reserved.</p>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Auth Prompt Modal (未登录时点击受保护链接) -->
+  <div id="authPromptModal" class="login-modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="login-modal-box auth-prompt-box">
+      <h2 class="login-modal-title">请先登录</h2>
+      <p class="login-modal-hint">访问此页面需要登录账号</p>
+      <button id="authPromptLoginBtn" class="login-modal-submit" type="button">去登录</button>
+      <button id="authPromptCancelBtn" class="auth-prompt-cancel" type="button">取消</button>
+    </div>
+  </div>
+
+  <!-- Login Modal -->
+  <div id="loginModal" class="login-modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+    <div class="login-modal-box">
+      <button id="loginModalClose" class="login-modal-close" type="button" aria-label="关闭">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <h2 id="loginModalTitle" class="login-modal-title">登录</h2>
+      <p class="login-modal-hint">使用管理员分配的客户账号</p>
+      <label for="modalUsername" class="login-modal-label">账号</label>
+      <input id="modalUsername" class="login-modal-input" type="text" autocomplete="off" placeholder="请输入账号" />
+      <label for="modalPassword" class="login-modal-label">密码</label>
+      <div class="login-modal-pw-row">
+        <input id="modalPassword" class="login-modal-input" type="password" autocomplete="off" placeholder="请输入密码" />
+        <button class="login-modal-show-pw" type="button" data-toggle-password="modalPassword" aria-label="显示密码">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <div id="loginModalStatus" class="login-modal-status"></div>
+      <button id="loginModalSubmit" class="login-modal-submit" type="button">登录</button>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="/static/static/auth-guard.js?v=20260517-auth11" data-auth-auto="false"></script>
+  <script src="/static/page-transition.js" defer></script>
+  <script src="/static/theme.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

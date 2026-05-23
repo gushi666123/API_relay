@@ -1,0 +1,151 @@
+/* ==========================================================
+   Keyframes
+   ========================================================== */
+
+@keyframes breathe-glow {
+  0%, 100% {
+    text-shadow:
+      0 0 5px rgba(0, 243, 255, 0.3),
+      0 0 15px rgba(0, 243, 255, 0.15);
+  }
+  50% {
+    text-shadow:
+      0 0 10px rgba(0, 243, 255, 0.6),
+      0 0 30px rgba(0, 243, 255, 0.3),
+      0 0 60px rgba(188, 19, 254, 0.15);
+  }
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes gradient-shift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes scan-line {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translateY(100vh);
+    opacity: 0;
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+/* ==========================================================
+   Animation Utility Classes
+   ========================================================== */
+
+.anim-hidden {
+  opacity: 0;
+}
+
+.anim-fade-up {
+  animation: fade-in-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.anim-slide-down {
+  animation: slide-down 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Stagger delays */
+.delay-1 { animation-delay: 0.1s; }
+.delay-2 { animation-delay: 0.2s; }
+.delay-3 { animation-delay: 0.3s; }
+.delay-4 { animation-delay: 0.4s; }
+.delay-5 { animation-delay: 0.5s; }
+.delay-6 { animation-delay: 0.6s; }
+
+/* ==========================================================
+   Background Fade-In
+   ========================================================== */
+
+#bg-canvas {
+  opacity: 0;
+  transition: opacity 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  mix-blend-mode: normal;
+  will-change: opacity;
+}
+
+#bg-canvas.visible {
+  opacity: 1;
+}
+
+.anim-ready {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+}
+
+.anim-in {
+  animation: fade-in-up 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.anim-in-nav {
+  animation: slide-down 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* ==========================================================
+   Perspective Grid (optional decorative)
+   ========================================================== */
+
+.perspective-grid {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.04;
+  background-image:
+    linear-gradient(rgba(0, 243, 255, 0.3) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 243, 255, 0.3) 1px, transparent 1px);
+  background-size: 60px 60px;
+  transform: perspective(500px) rotateX(60deg) scale(2);
+  transform-origin: center top;
+  mask-image: linear-gradient(to bottom, black 30%, transparent 80%);
+  -webkit-mask-image: linear-gradient(to bottom, black 30%, transparent 80%);
+}

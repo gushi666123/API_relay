@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="view-transition" content="same-origin" />
+    <title>neime api 管理后台</title>
+    <link rel="stylesheet" href="/static/page-transition.css?v=20260516-4" />
+    <link rel="stylesheet" href="./admin.css?v=20260516-4" />
+  </head>
+  <body>
+    <div class="page-transition-shell" data-page-transition-root>
+    <header class="admin-sidebar">
+      <div class="admin-brand">
+        <h1>neime api 管理后台</h1>
+        <div class="muted" id="headerMeta">本地 neime api 运营面板</div>
+      </div>
+      <nav class="side-nav" aria-label="管理后台导航">
+        <a href="#" data-admin-nav="overview">概览</a>
+        <a href="#" data-admin-nav="customers">客户</a>
+        <a href="#" data-admin-nav="keys">API Keys</a>
+        <a href="#" data-admin-nav="models">模型</a>
+        <a href="#" data-admin-nav="channels">渠道</a>
+        <a href="#" data-admin-nav="announcements">公告</a>
+        <a href="#" data-admin-nav="finance">财务</a>
+        <a href="#" data-admin-nav="logs">日志</a>
+        <a href="#" data-admin-nav="settings">设置</a>
+      </nav>
+      <div class="sidebar-note">内部运营工具</div>
+    </header>
+
+    <main class="admin-main">
+      <div class="topbar">
+        <div>
+          <h2 id="adminPageTitle">概览</h2>
+          <p class="muted" id="adminPageHint">人民币余额、模型售价与调用审计</p>
+        </div>
+        <div class="toolbar">
+        <span id="refreshStatus" class="toolbar-status hidden"></span>
+        <button id="refreshBtn" class="ghost hidden">刷新</button>
+        <button id="backupBtn" class="ghost hidden">下载备份</button>
+        <button id="logoutBtn" class="secondary hidden">退出登录</button>
+        </div>
+      </div>
+      <section id="loginPanel" class="panel">
+        <h2>管理员登录</h2>
+        <label for="username">用户名</label>
+        <input id="username" autocomplete="username" />
+        <label for="password">密码</label>
+        <div class="password-row">
+          <input id="password" type="password" autocomplete="current-password" />
+          <button class="secondary" type="button" data-toggle-password="password">显示</button>
+        </div>
+        <div class="status" id="loginStatus"></div>
+        <button id="loginBtn">登录</button>
+      </section>
+
+      <section id="appPanel" class="hidden">
+        <div id="section-overview" class="anchor"></div>
+        <div class="stats-grid" id="statsGrid" data-admin-page="overview"></div>
+        <div id="securityWarnings" class="warning-box hidden" data-admin-page="overview"></div>
+        <div id="priceWarnings" class="warning-box hidden" data-admin-page="overview models"></div>
+        <div id="channelWarnings" class="warning-box hidden" data-admin-page="overview channels"></div>
+
+          <section class="panel" id="section-settings" data-admin-page="settings">
+            <h2>管理员账号</h2>
+            <label for="profileUsername">账号</label>
+            <input id="profileUsername" />
+            <label for="profileCurrentPassword">当前密码</label>
+            <div class="password-row">
+              <input id="profileCurrentPassword" type="password" />
+              <button class="secondary" type="button" data-toggle-password="profileCurrentPassword">显示</button>
+            </div>
+            <label for="profileNewPassword">新密码</label>
+            <div class="password-row">
+              <input id="profileNewPassword" type="password" placeholder="不修改则留空" />
+              <button class="secondary" type="button" data-toggle-password="profileNewPassword">显示</button>
+            </div>
+            <label for="profileConfirmPassword">确认新密码</label>
+            <div class="password-row">
+              <input id="profileConfirmPassword" type="password" placeholder="不修改则留空" />
+              <button class="secondary" type="button" data-toggle-password="profileConfirmPassword">显示</button>
+            </div>
+            <div class="status" id="profileStatus"></div>
+            <button id="saveProfileBtn">保存账号</button>
+        </section>
+
+        <section class="panel" data-admin-page="settings">
+          <div class="panel-head">
+            <div>
+              <h2>支付设置</h2>
+              <p class="muted">用于用户端充值页展示收款说明，第一版仍由管理员人工审核入账</p>
+            </div>
+          </div>
+          <div class="grid">
+            <div>
+              <label for="paymentMethod">收款方式</label>
+              <input id="paymentMethod" placeholder="例如：微信 / 支付宝 / 银行卡" />
+            </div>
+            <div>
+              <label for="paymentPayeeName">收款人</label>
+              <input id="paymentPayeeName" placeholder="例如：张三 / 某某科技" />
+            </div>
+            <div>
+              <label for="paymentMinRecharge">最低充值金额</label>
+              <input id="paymentMinRecharge" placeholder="例如：10.00，0 表示不限" />
+            </div>
+            <div>
+              <label for="paymentActive">是否展示</label>
+              <select id="paymentActive">
+                <option value="1">展示</option>
+                <option value="0">隐藏</option>
+              </select>
+            </div>
+          </div>
+          <label for="paymentAccountInfo">收款账号/说明</label>
+          <textarea id="paymentAccountInfo" placeholder="例如：支付宝账号、微信号、银行卡信息等"></textarea>
+          <label for="paymentQrImageUrl">收款二维码图片地址</label>
+          <input id="paymentQrImageUrl" placeholder="例如：https://example.com/wechat-pay.png" />
+          <label for="paymentInstructions">充值说明</label>
+          <textarea id="paymentInstructions" placeholder="例如：付款后请提交充值申请，并在备注填写付款账号或转账单号。"></textarea>
+          <div class="status" id="paymentSettingsStatus"></div>
+          <button id="savePaymentSettingsBtn">保存支付设置</button>
+        </section>
+
+        <section class="panel" id="section-channels" data-admin-page="channels">
+          <div class="panel-head">
+            <div>
+              <h2>上游渠道</h2>
+              <p class="muted">按优先级从小到大转发；上游鉴权、余额、限流、5xx 或网络异常会自动尝试下一个渠道</p>
+            </div>
+            <div class="row-actions">
+              <button id="testAllChannelsBtn" class="secondary">测试全部启用渠道</button>
+              <button id="newChannelBtn" class="secondary">新建渠道</button>
+            </div>
+          </div>
+          <div class="safe-box" id="channelMonitorSummary"></div>
+          <div class="grid">
+            <div>
+              <label for="channelMonitorEnabled">自动检测</label>
+              <select id="channelMonitorEnabled">
+                <option value="0">关闭</option>
+                <option value="1">启用</option>
+              </select>
+            </div>
+            <div>
+              <label for="channelMonitorInterval">检测间隔（分钟）</label>
+              <input id="channelMonitorInterval" type="number" min="1" max="1440" step="1" />
+            </div>
+          </div>
+          <div class="status" id="channelMonitorStatus"></div>
+          <button id="saveChannelMonitorBtn" class="secondary">保存自动检测设置</button>
+          <div class="grid">
+            <div>
+              <label for="channelName">渠道名称</label>
+              <input id="channelName" placeholder="例如：DeepSeek 主渠道" />
+            </div>
+            <div>
+              <label for="channelProvider">渠道类型</label>
+              <select id="channelProvider">
+                <option value="deepseek">DeepSeek</option>
+                <option value="minimax">MiniMax</option>
+                <option value="glm">GLM / 智谱</option>
+                <option value="kimi">Kimi / Moonshot</option>
+                <option value="mimo">MiMo / 小米</option>
+                <option value="openai">OpenAI</option>
+                <option value="claude">Claude 兼容</option>
+                <option value="openai-compatible">OpenAI 兼容</option>
+              </select>
+            </div>
+            <div>
+              <label for="channelProtocol">渠道协议</label>
+              <select id="channelProtocol">
+                <option value="openai-compatible">OpenAI 兼容</option>
+                <option value="anthropic">Anthropic / Claude</option>
+              </select>
+            </div>
+            <div>
+              <label for="channelBaseUrl">Base URL</label>
+              <input id="channelBaseUrl" placeholder="例如：https://api.deepseek.com/v1" />
+            </div>
+            <div>
+              <label for="channelApiKey">API Key</label>
+              <div class="password-row">
+                <input id="channelApiKey" type="password" placeholder="新建必填；编辑时会自动带出原 Key" />
+                <button class="secondary" type="button" data-toggle-password="channelApiKey">显示</button>
+              </div>
+            </div>
+            <div>
+              <label for="channelModels">支持模型</label>
+              <input id="channelModels" placeholder="多个模型用英文逗号分隔；留空表示不限" />
+            </div>
+            <div>
+              <label for="channelPriority">优先级</label>
+              <input id="channelPriority" type="number" min="0" step="1" value="0" />
+            </div>
+            <div>
+              <label for="channelActive">状态</label>
+              <select id="channelActive">
+                <option value="1">启用</option>
+                <option value="0">禁用</option>
+              </select>
+            </div>
+          </div>
+          <div class="status" id="channelStatus"></div>
+          <button id="saveChannelBtn">保存渠道</button>
+        </section>
+
+        <section class="panel" data-admin-page="channels">
+          <div class="panel-head compact">
+            <div>
+              <h2>渠道列表</h2>
+              <p class="muted" id="channelProtocolHint"></p>
+            </div>
+            <div class="segmented-control" aria-label="渠道协议筛选">
+              <button id="channelOpenAiFilterBtn" class="secondary" type="button" data-channel-protocol-filter="openai-compatible">OpenAI</button>
+              <button id="channelClaudeFilterBtn" class="secondary" type="button" data-channel-protocol-filter="anthropic">Anthropic</button>
+            </div>
+          </div>
+          <div id="channelsTable" class="table-wrap channels-table-wrap"></div>
+        </section>
+
+        <section class="panel" id="section-announcements" data-admin-page="announcements">
+          <div class="panel-head">
+            <div>
+              <h2>发布公告</h2>
+              <p class="muted">公告会显示在用户端“公告”页面</p>
+            </div>
+          </div>
+          <div class="grid">
+            <div>
+              <label for="announcementTitle">标题</label>
+              <input id="announcementTitle" placeholder="例如：渠道维护通知" />
+            </div>
+            <div>
+              <label for="announcementActive">状态</label>
+              <select id="announcementActive">
+                <option value="1">启用</option>
+                <option value="0">禁用</option>
+              </select>
+            </div>
+          </div>
+          <label for="announcementContent">内容</label>
+          <textarea id="announcementContent" placeholder="写给客户看的公告内容"></textarea>
+          <div class="status" id="announcementStatus"></div>
+          <button id="createAnnouncementBtn">发布公告</button>
+        </section>
+
+        <section class="panel" data-admin-page="announcements">
+          <h2>公告列表</h2>
+          <div id="announcementsTable" class="table-wrap"></div>
+        </section>
+
+        <section class="panel" data-admin-page="announcements">
+          <h2>客户反馈</h2>
+          <div id="feedbackTable" class="table-wrap"></div>
+        </section>
+
+        <section class="panel" id="section-filters" data-admin-page="customers finance logs">
+          <div class="panel-head">
+            <div>
+              <h2>筛选</h2>
+              <p class="muted">客户搜索会过滤客户列表；时间范围会过滤调用日志和余额流水</p>
+            </div>
+            <button id="clearFiltersBtn" class="secondary">清空筛选</button>
+          </div>
+          <div class="grid">
+            <div>
+              <label for="customerSearch">客户名称</label>
+              <input id="customerSearch" placeholder="输入客户名搜索" />
+            </div>
+            <div>
+              <label for="startDate">开始日期</label>
+              <input id="startDate" type="date" />
+            </div>
+            <div>
+              <label for="endDate">结束日期</label>
+              <input id="endDate" type="date" />
+            </div>
+          </div>
+          <div class="status" id="filterStatus"></div>
+          <button id="applyFiltersBtn">应用筛选</button>
+        </section>
+
+        <div class="grid" data-admin-page="customers">
+          <section class="panel">
+            <h2>创建客户</h2>
+            <label for="customerName">客户名称</label>
+            <input id="customerName" placeholder="例如：测试客户" />
+            <label for="customerLoginUsername">客户登录账号</label>
+            <input id="customerLoginUsername" placeholder="可留空，之后在客户详情里设置" />
+            <label for="customerLoginPassword">客户初始密码</label>
+            <div class="password-row">
+              <input id="customerLoginPassword" type="password" placeholder="和登录账号同时填写" />
+              <button class="secondary" type="button" data-toggle-password="customerLoginPassword">显示</button>
+            </div>
+            <label for="customerGroup">客户分组</label>
+            <select id="customerGroup"></select>
+            <div class="status" id="customerStatus"></div>
+            <button id="createCustomerBtn">创建客户</button>
+          </section>
+
+          <section class="panel">
+            <h2>充值</h2>
+            <label for="rechargeCustomer">客户</label>
+            <select id="rechargeCustomer"></select>
+            <label for="rechargeAmount">人民币金额</label>
+            <input id="rechargeAmount" placeholder="例如：10.00" />
+            <label for="rechargeNote">备注</label>
+            <input id="rechargeNote" placeholder="手动充值" />
+            <div class="status" id="rechargeStatus"></div>
+            <button id="rechargeBtn">充值</button>
+          </section>
+
+          <section class="panel">
+            <h2>发放 API Key</h2>
+            <label for="keyCustomer">客户</label>
+            <select id="keyCustomer"></select>
+            <label for="keyName">Key 名称</label>
+            <input id="keyName" placeholder="例如：Cherry Studio" />
+            <div id="newKeyBox" class="key-box hidden"></div>
+            <div class="status" id="keyStatus"></div>
+            <button id="createKeyBtn">生成 Key</button>
+          </section>
+        </div>
+
+        <section class="panel" data-admin-page="customers">
+          <div class="panel-head">
+            <div>
+              <h2>客户分组</h2>
+              <p class="muted">倍率会影响该分组客户的预扣费、实际扣费和 Key 额度判断</p>
+            </div>
+            <button id="newCustomerGroupBtn" class="secondary">新建分组</button>
+          </div>
+          <div class="grid">
+            <div>
+              <label for="customerGroupName">分组名称</label>
+              <input id="customerGroupName" placeholder="例如：VIP 客户" />
+            </div>
+            <div>
+              <label for="customerGroupMultiplier">价格倍率</label>
+              <input id="customerGroupMultiplier" placeholder="例如：1、0.8、1.2" />
+            </div>
+            <div>
+              <label for="customerGroupDefault">默认分组</label>
+              <select id="customerGroupDefault">
+                <option value="0">否</option>
+                <option value="1">是</option>
+              </select>
+            </div>
+          </div>
+          <div class="status" id="customerGroupStatus"></div>
+          <button id="saveCustomerGroupBtn">保存分组</button>
+          <div id="customerGroupsTable" class="table-wrap" style="margin-top: 16px"></div>
+        </section>
+
+        <section class="panel" id="section-models" data-admin-page="models">
+          <div class="panel-head">
+            <div>
+              <h2>模型配置</h2>
+              <p class="muted">价格单位是人民币元 / 百万 token</p>
+            </div>
+            <button id="newModelBtn" class="secondary">新建模型</button>
+          </div>
+          <div class="grid">
+            <div>
+              <label for="modelPublicName">对外模型名</label>
+              <input id="modelPublicName" value="deepseek-v4-pro" />
+            </div>
+            <div>
+              <label for="modelUpstreamName">上游模型名</label>
+              <input id="modelUpstreamName" value="deepseek-v4-pro" />
+            </div>
+            <div>
+              <label for="modelProvider">供应商</label>
+              <select id="modelProvider">
+                <option value="deepseek">DeepSeek</option>
+                <option value="minimax">MiniMax</option>
+                <option value="glm">GLM / 智谱</option>
+                <option value="kimi">Kimi / Moonshot</option>
+                <option value="mimo">MiMo / 小米</option>
+                <option value="openai">OpenAI</option>
+                <option value="claude">Claude 兼容</option>
+                <option value="openai-compatible">OpenAI 兼容</option>
+              </select>
+            </div>
+            <div>
+              <label for="cacheHitInputPrice">输入价（缓存命中）</label>
+              <input id="cacheHitInputPrice" placeholder="例如：0.5" />
+            </div>
+            <div>
+              <label for="inputPrice">输入价（缓存未命中）</label>
+              <input id="inputPrice" placeholder="例如：2" />
+            </div>
+            <div>
+              <label for="outputPrice">输出价</label>
+              <input id="outputPrice" placeholder="例如：8" />
+            </div>
+            <div>
+              <label for="upstreamCacheHitInputCost">上游输入成本（缓存命中）</label>
+              <input id="upstreamCacheHitInputCost" placeholder="例如：0.1" />
+            </div>
+            <div>
+              <label for="upstreamInputCost">上游输入成本（缓存未命中）</label>
+              <input id="upstreamInputCost" placeholder="例如：1" />
+            </div>
+            <div>
+              <label for="upstreamOutputCost">上游输出成本</label>
+              <input id="upstreamOutputCost" placeholder="例如：4" />
+            </div>
+            <div>
+              <label for="modelActive">状态</label>
+              <select id="modelActive">
+                <option value="1">启用</option>
+                <option value="0">禁用</option>
+              </select>
+            </div>
+          </div>
+          <div class="status" id="modelStatus"></div>
+          <button id="saveModelBtn">保存模型</button>
+        </section>
+
+        <section class="panel" data-admin-page="models">
+          <div class="panel-head">
+            <div>
+              <h2>价格试算器</h2>
+              <p class="muted">按当前模型价格估算客户扣费、上游成本和毛利</p>
+            </div>
+          </div>
+          <div class="grid">
+            <div>
+              <label for="calcModel">模型</label>
+              <select id="calcModel"></select>
+            </div>
+            <div>
+              <label for="calcCustomerGroup">客户分组</label>
+              <select id="calcCustomerGroup"></select>
+            </div>
+            <div>
+              <label for="calcCacheHitTokens">输入 token（缓存命中）</label>
+              <input id="calcCacheHitTokens" placeholder="例如：1000" />
+            </div>
+            <div>
+              <label for="calcCacheMissTokens">输入 token（缓存未命中）</label>
+              <input id="calcCacheMissTokens" placeholder="例如：1000" />
+            </div>
+            <div>
+              <label for="calcCompletionTokens">输出 token</label>
+              <input id="calcCompletionTokens" placeholder="例如：500" />
+            </div>
+          </div>
+          <div class="status" id="priceCalcStatus"></div>
+          <div class="stats-grid" id="priceCalcGrid"></div>
+        </section>
+
+        <section class="panel" id="section-customers" data-admin-page="customers">
+          <div class="panel-head">
+            <h2>客户</h2>
+            <span class="muted" id="customerCount"></span>
+          </div>
+          <div id="customersTable" class="table-wrap"></div>
+        </section>
+
+      <section id="customerDetailPanel" class="panel hidden" data-admin-page="customers">
+        <div class="panel-head">
+          <div>
+            <h2 id="customerDetailTitle">客户详情</h2>
+            <p class="muted" id="customerDetailMeta"></p>
+          </div>
+          <button id="closeCustomerDetailBtn" class="secondary">关闭详情</button>
+        </div>
+        <div class="stats-grid" id="customerStatsGrid"></div>
+        <section style="margin-bottom: 16px">
+          <h3>客户登录账号</h3>
+          <div class="grid">
+            <div>
+              <label for="detailLoginUsername">登录账号</label>
+              <input id="detailLoginUsername" />
+            </div>
+            <div>
+              <label for="detailLoginPassword">新密码</label>
+              <div class="password-row">
+                <input id="detailLoginPassword" type="password" placeholder="至少 6 位" />
+                <button class="secondary" type="button" data-toggle-password="detailLoginPassword">显示</button>
+              </div>
+            </div>
+          </div>
+          <div class="status" id="customerLoginStatus"></div>
+          <div class="row-actions">
+            <button id="saveCustomerLoginBtn">保存客户登录账号</button>
+            <button id="toggleCustomerLoginFrozenBtn" class="danger">冻结客户中心登录</button>
+          </div>
+        </section>
+        <section style="margin-bottom: 16px">
+          <h3>客户分组</h3>
+          <div class="grid">
+            <div>
+              <label for="detailCustomerGroup">所属分组</label>
+              <select id="detailCustomerGroup"></select>
+            </div>
+          </div>
+          <div class="status" id="customerGroupDetailStatus"></div>
+          <button id="saveCustomerGroupForCustomerBtn" class="secondary">保存客户分组</button>
+        </section>
+        <section style="margin-bottom: 16px">
+          <h3>危险操作</h3>
+          <p class="muted">删除客户后会同步删除该客户的 Key、预扣费记录、余额流水、调用日志、反馈、充值申请和关联管理员审计记录，且不可恢复。</p>
+          <div class="status" id="customerDeleteStatus"></div>
+          <button id="deleteCustomerBtn" class="danger">删除这个客户</button>
+        </section>
+        <div class="grid">
+            <section>
+              <h3>客户 Key</h3>
+              <div id="customerKeysTable" class="table-wrap"></div>
+            </section>
+            <section>
+              <div class="detail-section-head">
+                <h3>客户流水</h3>
+                <div id="customerLedgerPager"></div>
+              </div>
+              <div id="customerLedgerTable" class="table-wrap"></div>
+            </section>
+          </div>
+          <div style="margin-top: 16px">
+            <div class="detail-section-head">
+              <h3>客户调用日志</h3>
+              <div id="customerLogsPager"></div>
+            </div>
+            <div id="customerLogsTable" class="table-wrap"></div>
+          </div>
+        </section>
+
+        <section class="panel" id="section-keys" data-admin-page="keys">
+          <div class="panel-head">
+            <h2>API Keys</h2>
+            <span class="muted" id="keyCount"></span>
+          </div>
+          <div id="keysTable" class="table-wrap"></div>
+        </section>
+
+        <section class="panel" data-admin-page="models">
+          <h2>模型列表</h2>
+          <div id="modelsTable" class="table-wrap"></div>
+        </section>
+
+        <section class="panel" data-admin-page="models">
+          <h2>模型统计</h2>
+          <div id="modelStatsTable" class="table-wrap"></div>
+        </section>
+
+        <section class="panel" id="section-finance" data-admin-page="finance">
+          <div class="panel-head">
+            <div>
+              <h2>客户财务报表</h2>
+              <p class="muted">受上方客户名称和日期范围筛选影响</p>
+            </div>
+            <button id="exportCustomerStatsBtn" class="secondary">导出 CSV</button>
+          </div>
+          <div id="customerStatsTable" class="table-wrap"></div>
+        </section>
+
+        <section class="panel" id="section-logs" data-admin-page="logs">
+          <div class="panel-head">
+            <h2>调用日志</h2>
+            <button id="exportLogsBtn" class="secondary">导出 CSV</button>
+          </div>
+          <div id="logsTable" class="table-wrap"></div>
+        </section>
+
+        <section class="panel" data-admin-page="finance">
+          <div class="panel-head">
+            <div>
+              <h2>充值申请</h2>
+              <p class="muted">用户提交后，管理员审核通过才会入账</p>
+            </div>
+          </div>
+          <div id="rechargeRequestsTable" class="table-wrap"></div>
+        </section>
+
+        <section class="panel" data-admin-page="finance">
+          <div class="panel-head">
+            <h2>余额流水</h2>
+            <button id="exportLedgerBtn" class="secondary">导出 CSV</button>
+          </div>
+          <div id="ledgerTable" class="table-wrap"></div>
+        </section>
+
+        <section class="panel" data-admin-page="logs">
+          <h2>管理员操作日志</h2>
+          <div id="operationLogsTable" class="table-wrap"></div>
+        </section>
+      </section>
+    </main>
+
+    <div id="keyLimitsModal" class="modal-backdrop hidden">
+      <section class="modal">
+        <div class="panel-head">
+          <div>
+            <h2>修改 Key 限制</h2>
+            <p class="muted" id="keyLimitsTitle"></p>
+          </div>
+          <button id="closeKeyLimitsBtn" class="secondary">关闭</button>
+        </div>
+        <div class="modal-grid">
+          <div>
+            <label for="limitDailyQuota">每日消费额度（元）</label>
+            <input id="limitDailyQuota" />
+          </div>
+          <div>
+            <label for="limitMonthlyQuota">每月消费额度（元）</label>
+            <input id="limitMonthlyQuota" />
+          </div>
+          <div>
+            <label for="limitTotalQuota">总消费额度（元）</label>
+            <input id="limitTotalQuota" />
+          </div>
+          <div>
+            <label for="limitMaxTokens">单次 max_tokens 上限</label>
+            <input id="limitMaxTokens" />
+          </div>
+          <div style="grid-column: 1 / -1">
+            <label for="limitAllowedModels">允许模型</label>
+            <input id="limitAllowedModels" placeholder="多个模型用英文逗号分隔；留空表示不限" />
+          </div>
+        </div>
+        <div class="status" id="keyLimitsStatus"></div>
+        <div class="modal-actions">
+          <button id="cancelKeyLimitsBtn" class="secondary">取消</button>
+          <button id="saveKeyLimitsBtn">保存限制</button>
+        </div>
+      </section>
+    </div>
+
+    <div id="dialogModal" class="modal-backdrop hidden">
+      <section class="modal">
+        <div class="panel-head">
+          <div>
+            <h2 id="dialogTitle">提示</h2>
+            <p class="muted" id="dialogMessage"></p>
+          </div>
+          <button id="dialogCloseBtn" class="secondary">关闭</button>
+        </div>
+        <div id="dialogInputWrap" class="hidden">
+          <label id="dialogInputLabel" for="dialogInput">内容</label>
+          <input id="dialogInput" />
+        </div>
+        <div class="modal-actions">
+          <button id="dialogCancelBtn" class="secondary">取消</button>
+          <button id="dialogOkBtn">确定</button>
+        </div>
+      </section>
+    </div>
+    <script src="/static/static/auth-guard.js?v=20260517-auth11" data-auth-scope="admin"></script>
+    <script src="/static/page-transition.js?v=20260516-4" defer></script>
+    <script src="./admin.js?v=20260516-4"></script>
+    </div>
+  </body>
+</html>

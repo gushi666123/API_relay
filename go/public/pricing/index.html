@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="view-transition" content="same-origin" />
+  <title>价格方案 | neime api</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../static/page-transition.css?v=20260517-3" />
+  <link rel="stylesheet" href="./css/style.css?v=20260517-3" />
+  <script>
+    (function(){var t=localStorage.getItem("neime_theme")||"dark";document.documentElement.setAttribute("data-theme",t);})();
+  </script>
+</head>
+<body>
+
+  <!-- topbar 在 page-transition-shell 外，避免 transform 破坏 fixed -->
+  <nav class="topbar">
+    <div class="topbar-left">
+      <a class="topbar-logo" href="../">
+        <span class="logo-mark">N</span>
+        <span class="logo-name">neime api</span>
+      </a>
+      <span class="topbar-sep"></span>
+      <span class="topbar-title">价格方案</span>
+    </div>
+    <div class="topbar-right">
+      <a class="nav-btn" href="../docs/">文档中心</a>
+      <a class="nav-btn primary" href="../client/">进入控制台</a>
+      <button id="themeToggleBtn" class="nav-btn theme-toggle-btn" type="button" title="切换主题" aria-label="切换深浅主题">
+        <svg class="icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg class="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <div class="page-transition-shell" data-page-transition-root>
+    <div class="pricing-shell">
+      <main class="pricing-layout">
+        <section class="chart-card">
+          <div class="section-head">
+            <div>
+              <span class="eyebrow">Compare</span>
+              <h2>模型价格雷达图</h2>
+            </div>
+            <div class="chart-hint">
+              <span>Ctrl + 滚轮：缩放</span>
+              <span>按住左键：拖动</span>
+            </div>
+          </div>
+          <div class="chart-stage compact">
+            <div class="radar-layout">
+              <div id="radarZoomView" class="chart-zoom-view">
+                <div id="radarZoomSurface" class="chart-zoom-surface">
+                  <canvas id="pricingRadarChart" aria-label="模型价格雷达图"></canvas>
+                </div>
+              </div>
+              <aside id="radarLegend" class="radar-legend" aria-label="雷达图模型图例"></aside>
+            </div>
+          </div>
+        </section>
+
+        <section class="plans-grid" id="plansGrid" aria-label="模型价格详情"></section>
+
+        <section class="chart-card wide">
+          <div class="section-head">
+            <div>
+              <span class="eyebrow">Cost</span>
+              <h2>模型价格柱状图</h2>
+            </div>
+            <p>查看每百万 tokens 的三段价格。</p>
+          </div>
+          <div class="chart-stage">
+            <canvas id="pricingBarChart" aria-label="套餐柱状图"></canvas>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="/static/static/auth-guard.js?v=20260517-auth11" data-auth-auto="false" data-auth-scope="client"></script>
+  <script src="../static/theme.js"></script>
+  <script src="../static/page-transition.js?v=20260517-3" defer></script>
+  <script src="./js/app.js?v=20260517-3"></script>
+</body>
+</html>

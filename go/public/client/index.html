@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="view-transition" content="same-origin" />
+    <title>neime api 开发者控制台</title>
+    <script>
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.documentElement.dataset.pageTransition = "booting";
+        window.requestAnimationFrame(() => {
+          window.requestAnimationFrame(() => {
+            document.documentElement.dataset.pageTransition ||= "entered";
+          });
+        });
+      }
+    </script>
+    <link rel="stylesheet" href="/static/page-transition.css?v=20260516-5" />
+    <link rel="stylesheet" href="./client.css?v=20260516-5" />
+  </head>
+  <body>
+    <div class="page-transition-shell" data-page-transition-root>
+      <header class="client-sidebar">
+        <div class="client-brand">
+          <h1>neime api</h1>
+          <div class="muted" id="headerMeta">开发者控制台</div>
+        </div>
+        <nav id="clientNav" class="side-nav hidden" aria-label="客户中心导航">
+          <a href="#" data-client-nav="overview" data-no-page-transition>概览</a>
+          <a href="#" data-client-nav="tokens" data-no-page-transition>令牌</a>
+          <a href="#" data-client-nav="playground" data-no-page-transition>控制台</a>
+          <a href="#" data-client-nav="usage" data-no-page-transition>用量日志</a>
+          <a href="#" data-client-nav="billing" data-no-page-transition>余额流水</a>
+          <a href="#" data-client-nav="models" data-no-page-transition>模型价格</a>
+          <a href="#" data-client-nav="announcements" data-no-page-transition>公告</a>
+          <a href="#" data-client-nav="docs" data-no-page-transition>接入文档</a>
+          <a href="#" data-client-nav="support" data-no-page-transition>支持</a>
+          <a href="#" data-client-nav="settings" data-no-page-transition>账号设置</a>
+        </nav>
+        <div id="sidebarNote" class="sidebar-note hidden">
+          <span>OpenAI Compatible</span>
+          <span>RMB Billing</span>
+        </div>
+      </header>
+
+      <main class="client-main">
+        <div class="topbar">
+          <div>
+            <h2 id="clientPageTitle">客户登录</h2>
+            <p class="muted" id="clientPageHint">登录后查看令牌、余额和调用记录</p>
+          </div>
+          <div class="toolbar">
+            <span id="refreshStatus" class="toolbar-status"></span>
+            <button id="refreshBtn" class="secondary hidden" type="button">刷新</button>
+            <button id="logoutBtn" class="secondary hidden" type="button">退出登录</button>
+          </div>
+        </div>
+
+        <section id="loginPanel" class="panel login-panel hidden" aria-hidden="true">
+          <div class="login-head">
+            <h2>客户登录</h2>
+            <p class="muted">使用管理员分配的客户账号进入控制台</p>
+          </div>
+          <label for="username">账号</label>
+          <input id="username" autocomplete="username" />
+          <label for="password">密码</label>
+          <div class="password-row">
+            <input id="password" type="password" autocomplete="current-password" />
+            <button class="secondary" type="button" data-toggle-password="password">显示</button>
+          </div>
+          <div class="status" id="loginStatus"></div>
+          <button id="loginBtn" type="button">登录</button>
+        </section>
+
+        <section id="appPanel" class="client-content hidden">
+          <section class="content-page" data-client-page="overview">
+            <div class="stats-grid" id="statsGrid"></div>
+            <div id="balanceWarning" class="warning-box hidden"></div>
+
+            <div class="split">
+              <section class="panel">
+                <div class="panel-head">
+                  <div>
+                    <h2>快速接入</h2>
+                    <p class="muted">Cherry Studio、网页端和 SDK 使用同一组配置</p>
+                  </div>
+                  <button id="copyAccessBtn" class="secondary" type="button">复制全部</button>
+                </div>
+                <div id="accessRows" class="access-list"></div>
+              </section>
+
+              <section class="panel">
+                <div class="panel-head compact">
+                  <div>
+                    <h2>账户状态</h2>
+                    <p class="muted">当前客户账号信息</p>
+                  </div>
+                </div>
+                <div id="accountSummary" class="summary-list"></div>
+              </section>
+            </div>
+
+            <section class="panel">
+              <div class="panel-head compact">
+                <div>
+                  <h2>近 7 日用量</h2>
+                  <p class="muted">按成功调用统计消费和 Token</p>
+                </div>
+              </div>
+              <div id="usageTrend" class="trend"></div>
+            </section>
+          </section>
+
+          <section class="panel content-page" data-client-page="tokens">
+            <div class="panel-head">
+              <div>
+                <h2>令牌</h2>
+                <p class="muted">创建和查看自己的 API Key</p>
+              </div>
+              <button id="openTokenCreateBtn" class="secondary" type="button">新建令牌</button>
+            </div>
+            <div id="tokensTable" class="table-wrap"></div>
+          </section>
+
+          <section class="panel content-page" data-client-page="playground">
+            <div class="panel-head">
+              <div>
+                <h2>API 控制台</h2>
+                <p class="muted">直接用自己的 Key 测试 OpenAI 兼容接口</p>
+              </div>
+            </div>
+            <div class="grid">
+              <div>
+                <label for="playgroundKey">API Key</label>
+                <select id="playgroundKey"></select>
+              </div>
+              <div>
+                <label for="playgroundModel">模型</label>
+                <select id="playgroundModel"></select>
+              </div>
+              <div>
+                <label for="playgroundMaxTokens">max_tokens</label>
+                <input id="playgroundMaxTokens" type="number" min="1" step="1" value="512" />
+              </div>
+              <div>
+                <label for="playgroundStream">返回方式</label>
+                <select id="playgroundStream">
+                  <option value="0">普通返回</option>
+                  <option value="1">流式返回</option>
+                </select>
+              </div>
+            </div>
+            <label for="playgroundPrompt">消息</label>
+            <textarea id="playgroundPrompt" placeholder="输入一段测试消息">你好，请用一句话介绍你自己。</textarea>
+            <div class="status" id="playgroundStatus"></div>
+            <button id="sendPlaygroundBtn" type="button">发送测试</button>
+            <div class="panel-subsection">
+              <h3>响应</h3>
+              <pre class="response-box"><code id="playgroundResponse"></code></pre>
+            </div>
+            <div class="stats-grid" id="playgroundStats"></div>
+          </section>
+
+          <section class="panel content-page" data-client-page="usage">
+            <div class="panel-head">
+              <div>
+                <h2>用量日志</h2>
+                <p class="muted">最近 100 条调用记录</p>
+              </div>
+              <div id="logsPagerTop" class="pager compact"></div>
+            </div>
+            <div class="filters">
+              <div>
+                <label for="logStatusFilter">状态</label>
+                <select id="logStatusFilter">
+                  <option value="">全部状态</option>
+                  <option value="succeeded">成功</option>
+                  <option value="failed">失败</option>
+                  <option value="cancelled">取消</option>
+                </select>
+              </div>
+              <div>
+                <label for="logModelFilter">模型</label>
+                <select id="logModelFilter">
+                  <option value="">全部模型</option>
+                </select>
+              </div>
+              <div>
+                <label for="logKeywordFilter">关键词</label>
+                <input id="logKeywordFilter" placeholder="错误、Request ID" />
+              </div>
+            </div>
+            <div id="logsTable" class="table-wrap"></div>
+            <div id="logsPagerBottom" class="pager"></div>
+          </section>
+
+          <section class="panel content-page" data-client-page="billing">
+            <div class="panel-head">
+              <div>
+                <h2>余额流水</h2>
+                <p class="muted">提交充值申请，并查看充值、扣费和退款记录</p>
+              </div>
+              <div id="ledgerPagerTop" class="pager compact"></div>
+            </div>
+            <div id="paymentInfoBox" class="warning-box"></div>
+            <div class="grid">
+              <div>
+                <label for="rechargeAmount">充值金额</label>
+                <input id="rechargeAmount" placeholder="例如：100.00" />
+              </div>
+              <div>
+                <label for="rechargeNote">备注</label>
+                <input id="rechargeNote" placeholder="例如：微信转账单号或付款说明" />
+              </div>
+            </div>
+            <div class="status" id="rechargeStatus"></div>
+            <button id="submitRechargeBtn" type="button">提交充值申请</button>
+            <div class="panel-subsection">
+              <h3>充值申请记录</h3>
+              <div id="rechargeRequestsTable" class="table-wrap"></div>
+            </div>
+            <div class="filters">
+              <div>
+                <label for="ledgerTypeFilter">类型</label>
+                <select id="ledgerTypeFilter">
+                  <option value="">全部类型</option>
+                </select>
+              </div>
+              <div>
+                <label for="ledgerKeywordFilter">关键词</label>
+                <input id="ledgerKeywordFilter" placeholder="备注" />
+              </div>
+            </div>
+            <div id="ledgerTable" class="table-wrap"></div>
+            <div id="ledgerPagerBottom" class="pager"></div>
+          </section>
+
+          <section class="panel content-page" data-client-page="models">
+            <div class="panel-head">
+              <div>
+                <h2>模型价格</h2>
+                <p class="muted">金额按人民币展示，单位为每百万 tokens</p>
+              </div>
+            </div>
+            <div id="modelsTable" class="table-wrap"></div>
+          </section>
+
+          <section class="panel content-page" data-client-page="announcements">
+            <div class="panel-head">
+              <div>
+                <h2>公告</h2>
+                <p class="muted">服务维护、价格变更和模型调整会显示在这里</p>
+              </div>
+            </div>
+            <div id="announcementsList" class="notice-list"></div>
+          </section>
+
+          <section class="panel content-page" data-client-page="docs">
+            <div class="docs-layout">
+              <nav class="docs-nav" aria-label="API 文档导航">
+                <a href="#doc-client" data-no-page-transition>客户端配置</a>
+                <a href="#doc-cherry" data-no-page-transition>Cherry Studio</a>
+                <a href="#doc-web" data-no-page-transition>网页端</a>
+                <a href="#doc-models" data-no-page-transition>模型列表</a>
+                <a href="#doc-chat" data-no-page-transition>聊天接口</a>
+                <a href="#doc-stream" data-no-page-transition>流式输出</a>
+                <a href="#doc-claude-code" data-no-page-transition>Claude Code</a>
+                <a href="#doc-js" data-no-page-transition>JavaScript</a>
+                <a href="#doc-python" data-no-page-transition>Python</a>
+                <a href="#doc-errors" data-no-page-transition>常见错误</a>
+              </nav>
+              <div class="docs-body">
+                <section id="doc-client">
+                  <h2>接入文档</h2>
+                  <p class="muted">接口兼容 OpenAI，Base URL 使用 `/v1` 结尾。</p>
+                  <pre><code id="clientConfigCode"></code></pre>
+                  <button class="secondary fit" type="button" data-copy-code="clientConfigCode">复制配置</button>
+                </section>
+                <section id="doc-cherry">
+                  <h3>Cherry Studio</h3>
+                  <pre><code id="cherryCode"></code></pre>
+                  <button class="secondary fit" type="button" data-copy-code="cherryCode">复制配置</button>
+                </section>
+                <section id="doc-web">
+                  <h3>网页端</h3>
+                  <pre><code id="webCode"></code></pre>
+                  <button class="secondary fit" type="button" data-copy-code="webCode">复制配置</button>
+                </section>
+                <section id="doc-models">
+                  <h3>模型列表</h3>
+                  <pre><code>GET /v1/models</code></pre>
+                </section>
+                <section id="doc-chat">
+                  <h3>聊天接口</h3>
+                  <pre><code id="chatCode"></code></pre>
+                  <button class="secondary fit" type="button" data-copy-code="chatCode">复制示例</button>
+                </section>
+                <section id="doc-stream">
+                  <h3>流式输出</h3>
+                  <pre><code id="streamCode"></code></pre>
+                  <button class="secondary fit" type="button" data-copy-code="streamCode">复制示例</button>
+                </section>
+                <section id="doc-claude-code">
+                  <h3>Claude Code</h3>
+                  <p class="muted">Claude Code 使用 Anthropic 协议，Base URL 不带 `/v1`。</p>
+                  <pre><code id="claudeCode"></code></pre>
+                  <button class="secondary fit" type="button" data-copy-code="claudeCode">复制配置</button>
+                </section>
+                <section id="doc-js">
+                  <h3>JavaScript</h3>
+                  <pre><code id="jsCode"></code></pre>
+                  <button class="secondary fit" type="button" data-copy-code="jsCode">复制示例</button>
+                </section>
+                <section id="doc-python">
+                  <h3>Python</h3>
+                  <pre><code id="pythonCode"></code></pre>
+                  <button class="secondary fit" type="button" data-copy-code="pythonCode">复制示例</button>
+                </section>
+                <section id="doc-errors">
+                  <h3>常见错误</h3>
+                  <div class="notice-list" id="errorDocs"></div>
+                </section>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel content-page" data-client-page="support">
+            <div class="panel-head">
+              <div>
+                <h2>支持</h2>
+                <p class="muted">提交问题给管理员，第一版先做站内记录</p>
+              </div>
+            </div>
+            <div class="grid">
+              <div>
+                <label for="feedbackType">类型</label>
+                <select id="feedbackType">
+                  <option value="api">API / Key</option>
+                  <option value="billing">余额 / 计费</option>
+                  <option value="model">模型</option>
+                  <option value="other">其他</option>
+                </select>
+              </div>
+              <div>
+                <label for="feedbackSubject">标题</label>
+                <input id="feedbackSubject" placeholder="一句话描述问题" />
+              </div>
+            </div>
+            <label for="feedbackContent">内容</label>
+            <textarea id="feedbackContent" placeholder="请写清楚你遇到的问题、使用的模型、时间和报错内容"></textarea>
+            <div class="status" id="feedbackStatus"></div>
+            <button id="submitFeedbackBtn" type="button">提交反馈</button>
+            <div class="panel-subsection">
+              <h3>我的反馈</h3>
+              <div id="feedbackTable" class="table-wrap"></div>
+            </div>
+          </section>
+
+          <section class="panel content-page" data-client-page="settings">
+            <div class="panel-head compact">
+              <div>
+                <h2>账号设置</h2>
+                <p class="muted">修改客户中心登录密码</p>
+              </div>
+            </div>
+            <div class="grid">
+              <div>
+                <label for="currentPassword">当前密码</label>
+                <div class="password-row">
+                  <input id="currentPassword" type="password" autocomplete="current-password" />
+                  <button class="secondary" type="button" data-toggle-password="currentPassword">显示</button>
+                </div>
+              </div>
+              <div>
+                <label for="newPassword">新密码</label>
+                <div class="password-row">
+                  <input id="newPassword" type="password" autocomplete="new-password" />
+                  <button class="secondary" type="button" data-toggle-password="newPassword">显示</button>
+                </div>
+              </div>
+              <div>
+                <label for="confirmPassword">确认新密码</label>
+                <div class="password-row">
+                  <input id="confirmPassword" type="password" autocomplete="new-password" />
+                  <button class="secondary" type="button" data-toggle-password="confirmPassword">显示</button>
+                </div>
+              </div>
+            </div>
+            <div class="status" id="passwordStatus"></div>
+            <button id="savePasswordBtn" type="button">保存新密码</button>
+          </section>
+        </section>
+      </main>
+
+      <div id="toast" class="toast hidden">复制成功</div>
+
+      <div id="detailModal" class="modal-backdrop hidden">
+        <section class="modal">
+          <div class="panel-head">
+            <div>
+              <h2 id="detailTitle">调用详情</h2>
+              <p class="muted" id="detailHint"></p>
+            </div>
+            <button id="detailCloseBtn" class="secondary" type="button">关闭</button>
+          </div>
+          <div id="detailBody" class="detail-grid"></div>
+        </section>
+      </div>
+
+      <div id="tokenModal" class="modal-backdrop hidden">
+        <section class="modal">
+          <div class="panel-head">
+            <div>
+              <h2 id="tokenTitle">令牌详情</h2>
+              <p class="muted" id="tokenHint"></p>
+            </div>
+            <button id="tokenCloseBtn" class="secondary" type="button">关闭</button>
+          </div>
+          <div id="tokenBody" class="detail-grid"></div>
+        </section>
+      </div>
+
+      <div id="tokenCreateModal" class="modal-backdrop hidden">
+        <section class="modal">
+          <div class="panel-head">
+            <div>
+              <h2>新建令牌</h2>
+              <p class="muted">限制只作用于这个 Key，不会增加账户余额</p>
+            </div>
+            <button id="closeTokenCreateBtn" class="secondary" type="button">关闭</button>
+          </div>
+          <div class="grid">
+            <div>
+              <label for="newTokenName">名称</label>
+              <input id="newTokenName" placeholder="例如：Cherry Studio" />
+            </div>
+            <div>
+              <label for="newTokenModels">允许模型</label>
+              <input id="newTokenModels" placeholder="留空表示不限；多个用英文逗号分隔" />
+            </div>
+            <div>
+              <label for="newTokenRateLimit">每分钟限速</label>
+              <input id="newTokenRateLimit" type="number" min="0" step="1" value="60" />
+            </div>
+            <div>
+              <label for="newTokenDailyQuota">每日额度（元）</label>
+              <input id="newTokenDailyQuota" placeholder="0 表示不限" />
+            </div>
+            <div>
+              <label for="newTokenMonthlyQuota">每月额度（元）</label>
+              <input id="newTokenMonthlyQuota" placeholder="0 表示不限" />
+            </div>
+            <div>
+              <label for="newTokenTotalQuota">总额度（元）</label>
+              <input id="newTokenTotalQuota" placeholder="0 表示不限" />
+            </div>
+            <div>
+              <label for="newTokenMaxTokens">单次输出上限</label>
+              <input id="newTokenMaxTokens" type="number" min="0" step="1" placeholder="0 表示不限" />
+            </div>
+          </div>
+          <div id="newTokenBox" class="key-box hidden"></div>
+          <div class="status" id="newTokenStatus"></div>
+          <div class="modal-actions">
+            <button id="cancelTokenCreateBtn" class="secondary" type="button">取消</button>
+            <button id="createTokenBtn" type="button">创建令牌</button>
+          </div>
+        </section>
+      </div>
+    </div>
+    <script src="/static/static/auth-guard.js?v=20260517-auth11" data-auth-scope="client"></script>
+    <script src="/static/page-transition.js?v=20260516-5" defer></script>
+    <script src="./client.js?v=20260516-5"></script>
+  </body>
+</html>

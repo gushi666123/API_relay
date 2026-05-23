@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="view-transition" content="same-origin" />
+  <title>文档中心 | neime api</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../static/page-transition.css" />
+  <link rel="stylesheet" href="./css/style.css" />
+  <script>
+    (function(){var t=localStorage.getItem("neime_theme")||"dark";document.documentElement.setAttribute("data-theme",t);})();
+  </script>
+</head>
+<body>
+
+  <!-- 所有 fixed 元素放在 page-transition-shell 外，避免 transform 破坏 fixed 定位 -->
+
+  <nav class="topbar">
+    <div class="topbar-left">
+      <a class="topbar-logo" href="../">
+        <span class="logo-mark">N</span>
+        <span class="logo-name">neime api</span>
+      </a>
+      <span class="topbar-sep"></span>
+      <span class="topbar-title">文档中心</span>
+    </div>
+    <div class="topbar-right">
+      <button id="reloadTreeBtn" class="nav-btn" type="button">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 8a7 7 0 1 0 1.5-4.3"/><polyline points="1 2 1 6 5 6"/></svg>
+        刷新
+      </button>
+      <a class="nav-btn" href="../pricing/">价格</a>
+      <a class="nav-btn primary" href="../client/">控制台</a>
+      <button id="themeToggleBtn" class="nav-btn theme-toggle-btn" type="button" title="切换主题" aria-label="切换深浅主题">
+        <svg class="icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg class="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <span class="sidebar-label">目录</span>
+      <button id="sidebarToggle" class="sidebar-toggle" type="button" title="收起侧边栏">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 3L5 8l5 5"/></svg>
+      </button>
+    </div>
+    <nav id="docsTree" class="docs-tree" aria-label="文档目录"></nav>
+    <div class="sidebar-resize" id="sidebarResize"></div>
+  </aside>
+
+  <div class="content-bar">
+    <div class="breadcrumb">
+      <button id="sidebarOpen" class="sidebar-open" type="button" title="展开侧边栏" hidden>
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3l5 5-5 5"/></svg>
+      </button>
+      <span class="bc-root">文档</span>
+      <span id="bcSep" class="bc-sep" hidden>/</span>
+      <span id="bcPath" class="bc-path"></span>
+    </div>
+  </div>
+
+  <!-- page-transition-shell 只包裹滚动内容区 -->
+  <div class="page-transition-shell content-area" data-page-transition-root>
+    <article id="docContent" class="doc-body">
+      <div class="welcome-state">
+        <div class="welcome-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        </div>
+        <h2>选择左侧文档开始阅读</h2>
+        <p>将 Markdown 或文本文件放入 <code>D:\API_relay\Docs</code>，页面会自动同步。</p>
+      </div>
+    </article>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="/static/static/auth-guard.js?v=20260517-auth11" data-auth-auto="false" data-auth-scope="client"></script>
+  <script src="../static/theme.js"></script>
+  <script src="../static/page-transition.js" defer></script>
+  <script type="module">
+    import { initSidebar } from "./js/sidebar.js";
+    document.addEventListener("DOMContentLoaded", initSidebar);
+  </script>
+  <script type="module" src="./js/tree.js"></script>
+  <script type="module" src="./js/render.js"></script>
+</body>
+</html>

@@ -1,0 +1,1077 @@
+/* ==========================================================
+   Navigation
+   ========================================================== */
+
+.glass-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  background: var(--bg-glass);
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  transition: background var(--transition-base);
+  /* Perf: own compositing layer — prevents nav blur from re-sampling card layers */
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+@media (min-width: 768px) {
+  .glass-nav {
+    padding: 0 40px;
+  }
+}
+
+.nav-brand {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--text-primary);
+  animation: breathe-glow 3s ease-in-out infinite;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.nav-links a {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: color var(--transition-fast);
+  position: relative;
+}
+
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--neon-cyan), var(--neon-violet));
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--transition-base);
+}
+
+.nav-links a:hover {
+  color: var(--text-primary);
+}
+
+.nav-links a:hover::after {
+  transform: scaleX(1);
+}
+
+/* ==========================================================
+   Hero Section
+   ========================================================== */
+
+.hero {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 120px 24px 80px;
+}
+
+.hero-content {
+  max-width: 800px;
+  width: 100%;
+}
+
+.hero-title {
+  font-size: clamp(32px, 6vw, 64px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, var(--text-primary) 30%, var(--neon-cyan) 70%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-subtitle {
+  font-family: var(--font-mono);
+  font-size: clamp(14px, 2.5vw, 20px);
+  font-weight: 400;
+  color: var(--neon-cyan);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  opacity: 0.9;
+}
+
+.hero-desc {
+  font-size: clamp(14px, 2vw, 18px);
+  color: var(--text-secondary);
+  margin-bottom: 48px;
+  letter-spacing: 0.05em;
+}
+
+.hero-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+}
+
+/* ==========================================================
+   Buttons
+   ========================================================== */
+
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 32px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  border-radius: var(--radius-md);
+  transition: transform var(--transition-fast), box-shadow var(--transition-base);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--neon-cyan), var(--neon-violet));
+  color: #020204;
+  box-shadow:
+    0 0 20px rgba(0, 243, 255, 0.3),
+    0 0 40px rgba(188, 19, 254, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.btn-primary:hover {
+  box-shadow:
+    0 0 30px rgba(0, 243, 255, 0.5),
+    0 0 60px rgba(188, 19, 254, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--text-primary);
+  border: 1px solid rgba(0, 243, 255, 0.5);
+  box-shadow: 0 0 15px rgba(0, 243, 255, 0.1);
+}
+
+.btn-secondary:hover {
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 25px rgba(0, 243, 255, 0.25);
+  background: rgba(0, 243, 255, 0.05);
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--text-primary);
+  border: 1px solid rgba(0, 243, 255, 0.5);
+  box-shadow: 0 0 15px rgba(0, 243, 255, 0.1);
+}
+
+.btn-outline:hover {
+  color: var(--text-primary);
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 25px rgba(0, 243, 255, 0.25);
+  background: rgba(0, 243, 255, 0.05);
+}
+
+.btn-disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.btn-disabled.btn-outline {
+  position: relative;
+  pointer-events: auto;
+}
+
+.btn-disabled.btn-outline:hover {
+  color: var(--neon-pink);
+  border-color: var(--neon-pink);
+  box-shadow: 0 0 20px rgba(255, 0, 110, 0.2);
+}
+
+/* Magnetic button wrapper */
+.magnetic-wrap {
+  display: inline-block;
+  position: relative;
+}
+
+.magnetic-wrap .btn {
+  will-change: transform;
+}
+
+/* ==========================================================
+   Bento Grid
+   ========================================================== */
+
+.features-section {
+  padding: 100px 0;
+  position: relative;
+}
+
+.bento-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+@media (min-width: 640px) {
+  .bento-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .bento-grid {
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(2, 220px);
+  }
+
+  .bento-item-lg {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+
+  .bento-item-md {
+    grid-column: span 2;
+    grid-row: span 1;
+  }
+
+  .bento-item-sm {
+    grid-column: span 1;
+    grid-row: span 1;
+  }
+}
+
+/* ==========================================================
+   Glass Cards
+   ========================================================== */
+
+.glass-card {
+  position: relative;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  backdrop-filter: blur(8px) saturate(130%);
+  -webkit-backdrop-filter: blur(8px) saturate(130%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  transition: transform var(--transition-base), border-color var(--transition-base);
+  cursor: pointer;
+  /* Perf: isolate each card into its own compositing layer */
+  transform: translateZ(0);
+  /* Perf: contain layout/style/paint so hover repaints don't escape the card boundary */
+  contain: layout style paint;
+  /* Perf: hint GPU to pre-promote — removed on non-hover via CSS to avoid layer bloat */
+  will-change: transform;
+}
+
+.glass-card::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle at var(--glow-x, 50%) var(--glow-y, 0%), var(--card-glow, rgba(0, 243, 255, 0.15)), transparent 60%);
+  opacity: 0;
+  transition: opacity var(--transition-base);
+  pointer-events: none;
+}
+
+.glass-card:hover::before {
+  opacity: 1;
+}
+
+.glass-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.glass-card .card-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: var(--text-primary);
+}
+
+.glass-card .card-desc {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.glass-card .card-icon {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.card-glow-cyan { --card-glow: rgba(0, 243, 255, 0.2); }
+.card-glow-violet { --card-glow: rgba(188, 19, 254, 0.2); }
+.card-glow-pink { --card-glow: rgba(255, 0, 110, 0.2); }
+.card-glow-green { --card-glow: rgba(57, 255, 20, 0.2); }
+
+/* ==========================================================
+   Footer
+   ========================================================== */
+
+.site-footer {
+  padding: 40px 24px;
+  text-align: center;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+/* ==========================================================
+   Custom Cursor
+   ========================================================== */
+
+/* Hide native cursor globally so only the custom circle shows */
+*, *::before, *::after {
+  cursor: none !important;
+}
+
+.custom-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--neon-cyan);
+  pointer-events: none;
+  z-index: 2147483647;
+  /* JS sets translate3d directly; no CSS transform offset needed */
+  transform: translate3d(-9999px, -9999px, 0);
+  will-change: transform;
+  --cursor-scale: 1;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  mix-blend-mode: screen;
+  box-shadow: 0 0 10px rgba(0, 243, 255, 0.5), inset 0 0 6px rgba(0, 243, 255, 0.2);
+}
+
+.custom-cursor.hovering {
+  border-color: var(--neon-violet);
+  box-shadow: 0 0 20px rgba(188, 19, 254, 0.5), inset 0 0 10px rgba(188, 19, 254, 0.2);
+}
+
+[data-theme="light"] .custom-cursor {
+  mix-blend-mode: multiply;
+  border-color: #0891b2;
+  box-shadow: 0 0 10px rgba(8, 145, 178, 0.6), inset 0 0 6px rgba(8, 145, 178, 0.25);
+}
+
+[data-theme="light"] .custom-cursor.hovering {
+  border-color: #7c3aed;
+  box-shadow: 0 0 20px rgba(124, 58, 237, 0.55), inset 0 0 10px rgba(124, 58, 237, 0.25);
+}
+
+@media (pointer: coarse) {
+  .custom-cursor {
+    display: none;
+  }
+}
+
+/* ==========================================================
+   Card Icon Center Layout
+   ========================================================== */
+
+.bento-item.glass-card {
+  justify-content: center;
+  align-items: center;
+}
+
+.card-icon-center {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.card-icon-halo {
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  filter: blur(32px);
+  opacity: 0.35;
+  transition: opacity var(--transition-base);
+  pointer-events: none;
+}
+
+.glass-card:hover .card-icon-halo {
+  opacity: 0.55;
+}
+
+.card-icon-halo-cyan   { background: radial-gradient(circle, #00f3ff, transparent 70%); }
+.card-icon-halo-violet { background: radial-gradient(circle, #bc13fe, transparent 70%); }
+.card-icon-halo-green  { background: radial-gradient(circle, #39ff14, transparent 70%); }
+.card-icon-halo-green2 { background: radial-gradient(circle, #39ff14, transparent 70%); }
+
+.card-icon-svg {
+  width: clamp(56px, 12vw, 88px);
+  height: clamp(56px, 12vw, 88px);
+  position: relative;
+  z-index: 1;
+  transition: transform var(--transition-base), filter var(--transition-base);
+  filter: drop-shadow(0 0 8px rgba(0, 243, 255, 0.3));
+}
+
+.card-glow-violet .card-icon-svg {
+  filter: drop-shadow(0 0 8px rgba(188, 19, 254, 0.35));
+}
+
+.card-glow-pink .card-icon-svg {
+  filter: drop-shadow(0 0 8px rgba(57, 255, 20, 0.35));
+}
+
+.card-glow-green .card-icon-svg {
+  filter: drop-shadow(0 0 8px rgba(57, 255, 20, 0.35));
+}
+
+.glass-card:hover .card-icon-svg {
+  transform: scale(1.08);
+  filter: drop-shadow(0 0 16px rgba(0, 243, 255, 0.55));
+}
+
+.card-glow-violet:hover .card-icon-svg {
+  filter: drop-shadow(0 0 16px rgba(188, 19, 254, 0.6));
+}
+
+.card-glow-pink:hover .card-icon-svg,
+.card-glow-green:hover .card-icon-svg {
+  filter: drop-shadow(0 0 16px rgba(57, 255, 20, 0.6));
+}
+
+/* Green status dot on Activity icon */
+.card-status-dot {
+  position: absolute;
+  bottom: calc(50% - clamp(28px, 6vw, 44px));
+  right: calc(50% - clamp(28px, 6vw, 44px));
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--neon-green);
+  box-shadow: 0 0 8px rgba(57, 255, 20, 0.9);
+  border: 1.5px solid var(--bg-deep);
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* ==========================================================
+   Card Hover Label
+   ========================================================== */
+
+.card-hover-label {
+  position: absolute;
+  bottom: 24px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-primary);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+              transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+}
+
+.glass-card:hover .card-hover-label {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 大卡片标签字号稍大 */
+.bento-item-lg .card-hover-label {
+  font-size: 17px;
+}
+
+@media (max-width: 639px) {
+  .card-hover-label {
+    font-size: 13px;
+    bottom: 16px;
+  }
+}
+
+/* ── 主题切换按钮（导航栏内） ── */
+.nav-theme-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.nav-theme-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--text-primary);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+[data-theme="light"] .nav-theme-btn {
+  border-color: rgba(0, 0, 0, 0.1);
+  background: rgba(0, 0, 0, 0.04);
+  color: var(--text-secondary);
+}
+
+[data-theme="light"] .nav-theme-btn:hover {
+  background: rgba(0, 0, 0, 0.08);
+  color: var(--text-primary);
+}
+
+.nav-theme-btn .icon-sun,
+.nav-theme-btn .icon-moon { display: block; }
+
+[data-theme="dark"] .nav-theme-btn .icon-sun  { display: none; }
+[data-theme="dark"] .nav-theme-btn .icon-moon { display: block; }
+[data-theme="light"] .nav-theme-btn .icon-sun  { display: block; }
+[data-theme="light"] .nav-theme-btn .icon-moon { display: none; }
+
+/* ==========================================================
+   浅色主题 — 全局覆盖
+   ========================================================== */
+
+[data-theme="light"] .glass-card {
+  background: rgba(255, 255, 255, 0.7);
+  border-color: rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+}
+
+[data-theme="light"] .glass-card:hover {
+  border-color: rgba(8, 145, 178, 0.35);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+}
+
+[data-theme="light"] .glass-card::before {
+  background: radial-gradient(circle at var(--glow-x, 50%) var(--glow-y, 0%), var(--card-glow-light, rgba(8, 145, 178, 0.18)), transparent 60%);
+}
+
+[data-theme="light"] .card-glow-cyan   { --card-glow-light: rgba(8, 145, 178, 0.22); }
+[data-theme="light"] .card-glow-violet { --card-glow-light: rgba(124, 58, 237, 0.18); }
+[data-theme="light"] .card-glow-pink   { --card-glow-light: rgba(219, 39, 119, 0.18); }
+[data-theme="light"] .card-glow-green  { --card-glow-light: rgba(22, 163, 74, 0.18); }
+
+[data-theme="light"] .glass-card .card-title {
+  color: #0f172a;
+}
+
+[data-theme="light"] .glass-card .card-desc {
+  color: rgba(15, 23, 42, 0.62);
+}
+
+[data-theme="light"] .glass-card .card-icon {
+  background: rgba(0, 0, 0, 0.05);
+  border-color: rgba(0, 0, 0, 0.1);
+}
+
+[data-theme="light"] .card-hover-label {
+  color: #0f172a;
+}
+
+[data-theme="light"] .site-footer {
+  border-top-color: rgba(0, 0, 0, 0.08);
+  color: rgba(15, 23, 42, 0.45);
+}
+
+[data-theme="light"] .btn-secondary,
+[data-theme="light"] .btn-outline {
+  color: #0f172a;
+  border-color: rgba(8, 145, 178, 0.5);
+  box-shadow: 0 0 15px rgba(8, 145, 178, 0.12);
+}
+
+/* ==========================================================
+   Nav Login Button & User Info
+   ========================================================== */
+
+.nav-login-btn {
+  font-size: 14px;
+  font-weight: 500;
+  padding: 6px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(0, 243, 255, 0.4);
+  background: rgba(0, 243, 255, 0.08);
+  color: var(--neon-cyan);
+  cursor: pointer;
+  transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.nav-login-btn:hover {
+  background: rgba(0, 243, 255, 0.16);
+  border-color: rgba(0, 243, 255, 0.7);
+}
+
+.nav-user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nav-username {
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+}
+
+.nav-console-link {
+  font-size: 14px;
+  font-weight: 500;
+  padding: 6px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(188, 19, 254, 0.4);
+  background: rgba(188, 19, 254, 0.08);
+  color: var(--neon-violet);
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+
+.nav-console-link:hover {
+  background: rgba(188, 19, 254, 0.16);
+  border-color: rgba(188, 19, 254, 0.7);
+}
+
+.nav-console-link::after { display: none; }
+
+.hidden { display: none !important; }
+
+[data-theme="light"] .nav-login-btn {
+  border-color: rgba(8, 145, 178, 0.5);
+  background: rgba(8, 145, 178, 0.07);
+  color: var(--neon-cyan);
+}
+
+[data-theme="light"] .nav-console-link {
+  border-color: rgba(124, 58, 237, 0.4);
+  background: rgba(124, 58, 237, 0.07);
+  color: var(--neon-violet);
+}
+
+/* ==========================================================
+   Login Modal
+   ========================================================== */
+
+.login-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(2, 2, 4, 0.82);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: modal-fade-in 0.22s ease;
+}
+
+.login-modal-overlay.hidden {
+  display: none !important;
+}
+
+@keyframes modal-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.login-modal-box {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  /* 深色半透明底 */
+  background: rgba(8, 8, 14, 0.88);
+  /* 高光边框：顶部亮线 + 整体细边 */
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-top-color: rgba(255, 255, 255, 0.22);
+  border-radius: var(--radius-lg);
+  padding: 40px 36px 36px;
+  backdrop-filter: blur(32px) saturate(180%);
+  -webkit-backdrop-filter: blur(32px) saturate(180%);
+  /* 多层阴影：外扩散 + 青色轮廓光晕 */
+  box-shadow:
+    0 32px 80px rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(0, 243, 255, 0.08),
+    0 0 40px rgba(0, 243, 255, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  animation: modal-slide-up 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes modal-slide-up {
+  from { opacity: 0; transform: translateY(20px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* 顶部装饰光条 */
+.login-modal-box::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 20%;
+  right: 20%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0, 243, 255, 0.6), rgba(188, 19, 254, 0.6), transparent);
+  border-radius: 1px;
+}
+
+.login-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  color: rgba(240, 240, 245, 0.3);
+  transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.login-modal-close:hover {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
+}
+
+/* 标题区 */
+.login-modal-title {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 8px;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.login-modal-hint {
+  font-size: 13px;
+  color: rgba(0, 243, 255, 0.65);
+  margin-bottom: 28px;
+  letter-spacing: 0.01em;
+}
+
+/* 标签 */
+.login-modal-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(240, 240, 245, 0.45);
+  margin-bottom: 8px;
+  margin-top: 20px;
+}
+
+/* 输入框 */
+.login-modal-input {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  color: #f0f0f5;
+  font-size: 14px;
+  font-family: var(--font-sans);
+  outline: none;
+  transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.login-modal-input::placeholder {
+  color: rgba(240, 240, 245, 0.2);
+}
+
+.login-modal-input:focus {
+  border-color: rgba(0, 243, 255, 0.45);
+  background: rgba(0, 243, 255, 0.04);
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.3),
+    0 0 0 3px rgba(0, 243, 255, 0.1),
+    0 0 12px rgba(0, 243, 255, 0.08);
+}
+
+/* 密码行 */
+.login-modal-pw-row {
+  position: relative;
+  display: flex;
+}
+
+.login-modal-pw-row .login-modal-input {
+  flex: 1;
+  padding-right: 48px;
+}
+
+/* 图标按钮：内嵌在输入框右侧 */
+.login-modal-show-pw {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: rgba(240, 240, 245, 0.3);
+  cursor: pointer;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  transition: color var(--transition-fast);
+}
+
+.login-modal-show-pw:hover {
+  color: rgba(0, 243, 255, 0.8);
+}
+
+/* 状态提示 */
+.login-modal-status {
+  min-height: 18px;
+  font-size: 12px;
+  color: var(--neon-pink);
+  margin-top: 12px;
+  letter-spacing: 0.01em;
+}
+
+.login-modal-status.success {
+  color: var(--neon-green);
+}
+
+/* 提交按钮 */
+.login-modal-submit {
+  width: 100%;
+  margin-top: 24px;
+  padding: 13px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, #00c8d4 0%, #7b2ff7 100%);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  border: none;
+  box-shadow:
+    0 4px 20px rgba(0, 200, 212, 0.25),
+    0 2px 8px rgba(123, 47, 247, 0.3);
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.18s ease,
+              filter 0.18s ease;
+}
+
+.login-modal-submit:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 8px 28px rgba(0, 200, 212, 0.35),
+    0 4px 16px rgba(123, 47, 247, 0.4);
+  filter: brightness(1.08);
+}
+
+.login-modal-submit:active {
+  transform: translateY(0);
+  box-shadow:
+    0 2px 10px rgba(0, 200, 212, 0.2),
+    0 1px 6px rgba(123, 47, 247, 0.25);
+  filter: brightness(0.96);
+}
+
+.login-modal-submit:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+  filter: none;
+}
+
+/* ── Auth Prompt ── */
+.auth-prompt-box {
+  max-width: 340px;
+  text-align: center;
+  padding: 40px 32px 32px;
+}
+
+.auth-prompt-box .login-modal-title {
+  margin-bottom: 10px;
+}
+
+.auth-prompt-box .login-modal-hint {
+  margin-bottom: 28px;
+}
+
+.auth-prompt-cancel {
+  width: 100%;
+  margin-top: 10px;
+  padding: 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: transparent;
+  color: rgba(240, 240, 245, 0.4);
+  font-size: 14px;
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.auth-prompt-cancel:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(240, 240, 245, 0.7);
+}
+
+[data-theme="light"] .auth-prompt-cancel {
+  border-color: rgba(0, 0, 0, 0.08);
+  color: rgba(15, 23, 42, 0.4);
+}
+
+[data-theme="light"] .auth-prompt-cancel:hover {
+  background: rgba(0, 0, 0, 0.04);
+  color: rgba(15, 23, 42, 0.7);
+}
+
+/* ── 浅色主题覆盖 ── */
+[data-theme="light"] .login-modal-overlay {
+  background: rgba(240, 244, 255, 0.6);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+}
+
+[data-theme="light"] .login-modal-box {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(0, 0, 0, 0.08);
+  border-top-color: rgba(8, 145, 178, 0.3);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(8, 145, 178, 0.08);
+}
+
+[data-theme="light"] .login-modal-box::before {
+  background: linear-gradient(90deg, transparent, rgba(8, 145, 178, 0.5), rgba(124, 58, 237, 0.5), transparent);
+}
+
+[data-theme="light"] .login-modal-title {
+  color: #0f172a;
+}
+
+[data-theme="light"] .login-modal-hint {
+  color: rgba(8, 145, 178, 0.8);
+}
+
+[data-theme="light"] .login-modal-label {
+  color: rgba(15, 23, 42, 0.45);
+}
+
+[data-theme="light"] .login-modal-input {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(0, 0, 0, 0.1);
+  color: #0f172a;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+[data-theme="light"] .login-modal-input::placeholder {
+  color: rgba(15, 23, 42, 0.25);
+}
+
+[data-theme="light"] .login-modal-input:focus {
+  border-color: rgba(8, 145, 178, 0.55);
+  background: #fff;
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.06),
+    0 0 0 3px rgba(8, 145, 178, 0.1);
+}
+
+[data-theme="light"] .login-modal-show-pw {
+  color: rgba(15, 23, 42, 0.3);
+}
+
+[data-theme="light"] .login-modal-show-pw:hover {
+  color: rgba(8, 145, 178, 0.9);
+}
+
+[data-theme="light"] .login-modal-close {
+  color: rgba(15, 23, 42, 0.3);
+}
+
+[data-theme="light"] .login-modal-close:hover {
+  background: rgba(0, 0, 0, 0.05);
+  border-color: rgba(0, 0, 0, 0.08);
+  color: #0f172a;
+}
+
+[data-theme="light"] .btn-secondary:hover,
+[data-theme="light"] .btn-outline:hover {
+  border-color: #0891b2;
+  box-shadow: 0 0 25px rgba(8, 145, 178, 0.25);
+  background: rgba(8, 145, 178, 0.06);
+}
+
+[data-theme="light"] .hero-title {
+  background: linear-gradient(135deg, #0f172a 30%, #0891b2 70%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+[data-theme="light"] .hero-subtitle {
+  color: #0891b2;
+}
+
+[data-theme="light"] .hero-desc {
+  color: rgba(15, 23, 42, 0.62);
+}
+
+[data-theme="light"] .nav-links a {
+  color: rgba(15, 23, 42, 0.65);
+}
+
+[data-theme="light"] .nav-links a:hover {
+  color: #0f172a;
+}
+
+[data-theme="light"] .nav-brand {
+  color: #0f172a;
+}
+
+[data-theme="light"] .perspective-grid {
+  opacity: 0.12;
+  background-image:
+    linear-gradient(rgba(8, 145, 178, 0.4) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(8, 145, 178, 0.4) 1px, transparent 1px);
+}

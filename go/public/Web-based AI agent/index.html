@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="view-transition" content="same-origin" />
+  <title>AI 工作台</title>
+  <link rel="icon" type="image/png" href="data:image/png;base64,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" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
+  <link rel="stylesheet" href="/static/page-transition.css?v=20260516-1" />
+  <link rel="stylesheet" href="/webagent/style.css?v=20260517-model-picker" />
+  <script>!function(){var t=localStorage.getItem("neime_theme")||"dark";document.documentElement.setAttribute("data-theme",t)}();</script>
+</head>
+<body>
+<div class="page-transition-shell" data-page-transition-root>
+<div class="ambient ambient-a" aria-hidden="true"></div>
+<div class="ambient ambient-b" aria-hidden="true"></div>
+<div class="ambient-grid" aria-hidden="true"></div>
+<div class="app-shell">
+
+  <!-- ========== SIDEBAR ========== -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-row">
+        <div class="brand-dot">AI</div>
+        <h1>AI 工作台</h1>
+        <button id="sidebarToggleBtn" class="sidebar-toggle" title="收起侧栏">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+      </div>
+      <p>多模型 AI 助手</p>
+    </div>
+
+    <div class="sidebar-actions">
+      <button id="newConversationBtn" class="pill-btn bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-black">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span>新建对话</span>
+      </button>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-header">
+        <h3>对话记录</h3>
+        <div class="side-actions">
+          <span id="conversationCountText" class="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-semibold text-slate-500 ring-1 ring-slate-200">0 条</span>
+          <button id="clearAllConversationsBtn" class="pill-btn bg-red-50 px-3 py-1.5 text-[11px] font-medium text-red-600 ring-1 ring-red-100 transition hover:bg-red-100">一键删除</button>
+        </div>
+      </div>
+      <div id="conversationList" class="custom-scrollbar conversation-list">
+        <div class="rounded-[14px] border border-dashed border-slate-200 bg-white/60 p-4 text-xs text-slate-400">还没有对话记录。</div>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <button id="openConfigModalBtn" class="pill-btn bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 transition hover:bg-slate-50">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        <span>配置模型</span>
+      </button>
+      <button id="openModelsModalBtn" class="pill-btn bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 transition hover:bg-slate-50">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+        <span>已配置模型</span>
+      </button>
+    </div>
+    <div class="sidebar-expand-bar">
+      <button id="sidebarExpandBtn" title="展开侧栏">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ========== MAIN AREA ========== -->
+  <main class="main-area">
+    <header class="top-bar">
+      <div class="top-bar-left">
+        <div class="tab-group">
+          <button id="tabChat" class="tab-btn active">AI 对话</button>
+          <button id="tabImage" class="tab-btn">AI 生图</button>
+        </div>
+        <!-- 内联模型选择器 -->
+        <div id="topbarChatModel" class="topbar-model-row">
+          <select id="chatProfileSelect" class="apple-select topbar-select"></select>
+          <div id="chatModelMeta" class="model-meta topbar-meta rounded-[10px] bg-blue-50 text-blue-700 ring-1 ring-blue-100">未选择</div>
+        </div>
+        <div id="topbarImageModel" class="topbar-model-row hidden">
+          <select id="imageProfileSelect" class="apple-select topbar-select"></select>
+          <div id="imageModelMeta" class="model-meta topbar-meta rounded-[10px] bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100">未选择</div>
+        </div>
+      </div>
+      <div class="status-row">
+        <span id="currentConversationBadge" class="badge">当前对话：新对话</span>
+        <a href="/client/" class="pill-btn bg-white px-4 py-2 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 transition hover:bg-slate-50">进入控制台</a>
+        <button id="themeToggleBtn" class="theme-toggle" title="切换主题">
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="content-area">
+
+      <!-- ===== CHAT PANEL ===== -->
+      <div id="chatPanel">
+        <div id="editNotice" class="edit-notice hidden">
+          <span>正在修改之前的问题，重新发送后将替换该问题及其后的回复</span>
+          <button id="cancelEditBtn" class="cancel-edit-btn">取消修改</button>
+        </div>
+
+        <div id="chatMessages" class="custom-scrollbar chat-messages">
+          <div data-placeholder="true" class="flex h-full items-center justify-center">
+            <div class="text-center">
+              <div class="mb-3 text-3xl">💬</div>
+              <p class="text-sm font-medium text-slate-400">发送第一条消息开始对话</p>
+              <p class="mt-1 text-xs text-slate-300">消息记录会自动保存到本地</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="input-area">
+          <button id="clearChatBtn" class="pill-btn bg-white px-3 py-2 text-xs font-medium text-slate-500 ring-1 ring-slate-200 transition hover:bg-slate-50 flex-shrink-0" title="清空当前对话">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+          </button>
+          <textarea id="chatInput" class="apple-textarea" placeholder="输入你的问题，Enter 发送，Shift + Enter 换行"></textarea>
+          <button id="sendChatBtn" class="send-btn" title="发送">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- ===== IMAGE PANEL ===== -->
+      <div id="imagePanel" class="hidden">
+        <div class="prompt-card">
+          <label for="imagePrompt" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-secondary);margin-bottom:8px;display:block;">生图 Prompt</label>
+          <textarea id="imagePrompt" placeholder="描述你想要的画面，例如：未来城市雨夜街道，电影感构图，霓虹灯反射，细节丰富"></textarea>
+          <div class="params-row">
+            <div class="field" style="flex:1;min-width:120px;">
+              <label for="imageSize">图片尺寸</label>
+              <select id="imageSize" class="apple-select px-3 py-2 text-sm">
+                <option value="1024x1024" selected>1024 x 1024</option>
+                <option value="1536x1024">1536 x 1024</option>
+                <option value="1024x1536">1024 x 1536</option>
+                <option value="1792x1024">1792 x 1024</option>
+                <option value="1024x1792">1024 x 1792</option>
+                <option value="custom">自定义尺寸</option>
+              </select>
+              <input id="customImageSize" type="text" placeholder="1344x768" class="apple-input hidden mt-2 px-3 py-2 text-sm" />
+            </div>
+            <div class="field" style="width:100px;">
+              <label for="imageCount">张数</label>
+              <input id="imageCount" type="number" min="1" value="1" class="apple-input px-3 py-2 text-sm" />
+            </div>
+            <button id="generateImageBtn" class="pill-btn bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700">
+              生成图片
+            </button>
+          </div>
+        </div>
+
+        <div id="imageResults" class="custom-scrollbar" style="flex:1;overflow-y:auto;min-height:0;margin-top:4px;">
+          <div style="display:flex;align-items:center;justify-content:center;height:100%;min-height:120px;">
+            <div class="text-center">
+              <div class="mb-3 text-3xl">🎨</div>
+              <p class="text-sm font-medium text-slate-400">生成结果会显示在这里</p>
+              <p class="mt-1 text-xs text-slate-300">刷新页面后也会保留最近的生图记录</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- ========== CONFIG MODAL ========== -->
+<div id="configModal" class="modal-backdrop fixed inset-0 z-40 hidden items-center justify-center p-4">
+  <div class="w-full max-w-5xl overflow-hidden rounded-2xl bg-white shadow-2xl">
+    <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">配置模型</h2>
+        <p class="mt-0.5 text-xs text-slate-500">对话配置和生图配置分开编辑、分开保存</p>
+      </div>
+      <button data-close-modal="configModal" class="pill-btn bg-slate-100 px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-200">关闭</button>
+    </div>
+    <div class="custom-scrollbar max-h-[calc(92vh-80px)] overflow-y-auto p-6">
+      <div class="grid gap-6 xl:grid-cols-2">
+
+        <!-- Chat Config -->
+        <section class="rounded-xl border border-slate-100 bg-white p-5">
+          <div class="mb-4 flex items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">对话配置</h3>
+              <p class="mt-0.5 text-xs text-slate-500">只服务聊天，不参与生图</p>
+            </div>
+            <button id="newChatProfileBtn" class="pill-btn bg-white px-3 py-1.5 text-xs font-medium text-slate-600 ring-1 ring-slate-200 transition hover:bg-slate-50">新建</button>
+          </div>
+          <div class="site-config-box mb-4 rounded-xl border border-cyan-100 bg-cyan-50/60 p-4">
+            <div class="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <div class="text-sm font-bold text-slate-900">本站点一键配置</div>
+                <p class="mt-0.5 text-xs text-slate-500">自动使用控制台中创建的 Key，除模型名外锁定站内参数。</p>
+              </div>
+              <button id="siteChatConfigBtn" class="pill-btn bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-700">一键配置对话</button>
+            </div>
+            <div class="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label for="siteChatProviderType" class="mb-1 block text-xs font-semibold text-slate-600">站内协议</label>
+                <select id="siteChatProviderType" class="apple-select px-3 py-2.5 text-sm">
+                  <option value="openai_compatible">OpenAI 兼容</option>
+                  <option value="anthropic">Anthropic 兼容</option>
+                </select>
+              </div>
+              <div>
+                <label for="siteChatKeySelect" class="mb-1 block text-xs font-semibold text-slate-600">控制台 Key</label>
+                <select id="siteChatKeySelect" class="apple-select px-3 py-2.5 text-sm">
+                  <option value="">正在读取 Key...</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <label for="chatProfileName" class="mb-1 block text-xs font-semibold text-slate-600">配置名称</label>
+              <input id="chatProfileName" type="text" class="apple-input px-3 py-2.5 text-sm" placeholder="例如：主力对话模型" />
+            </div>
+            <div>
+              <label for="chatProviderType" class="mb-1 block text-xs font-semibold text-slate-600">API 提供商类型</label>
+              <select id="chatProviderType" class="apple-select px-3 py-2.5 text-sm">
+                <option value="openai_compatible">OpenAI 兼容</option>
+                <option value="cn_openai">国产 OpenAI 兼容</option>
+                <option value="minimax_openai">MiniMax OpenAI 兼容</option>
+                <option value="minimax_official">MiniMax 官方文本接口</option>
+                <option value="openai_responses">OpenAI Responses</option>
+                <option value="anthropic">Anthropic Messages</option>
+                <option value="gemini">Google Gemini</option>
+              </select>
+              <p id="chatProviderHint" class="mt-1.5 text-xs leading-5 text-slate-400"></p>
+            </div>
+            <div>
+              <label for="chatBaseUrl" class="mb-1 block text-xs font-semibold text-slate-600">Base URL</label>
+              <input id="chatBaseUrl" type="text" class="apple-input px-3 py-2.5 text-sm" placeholder="https://api.example.com" />
+            </div>
+            <div>
+              <label for="chatApiKey" class="mb-1 block text-xs font-semibold text-slate-600">API Key</label>
+              <input id="chatApiKey" type="password" class="apple-input px-3 py-2.5 text-sm" placeholder="请输入对话 API Key" />
+            </div>
+            <div>
+              <label for="chatModel" class="mb-1 block text-xs font-semibold text-slate-600">对话模型名</label>
+              <div class="model-picker-anchor">
+                <input id="chatModel" type="text" class="apple-input px-3 py-2.5 text-sm" placeholder="例如：gpt-4o-mini" autocomplete="off" />
+                <div id="chatModelPicker" class="model-picker-popover hidden">
+                  <div class="model-picker-head">
+                    <span>选择本站点模型</span>
+                    <button id="closeChatModelPicker" type="button">关闭</button>
+                  </div>
+                  <div id="chatModelPickerList" class="model-picker-list custom-scrollbar">
+                    <div class="model-picker-empty">正在读取模型...</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="grid gap-2 sm:grid-cols-3 pt-2">
+              <button id="createChatConfigBtn" class="pill-btn bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-black">新增保存</button>
+              <button id="updateChatConfigBtn" class="pill-btn bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 transition hover:bg-slate-50">更新当前</button>
+              <button id="deleteChatProfileBtn" class="pill-btn bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-600 ring-1 ring-red-100 transition hover:bg-red-100">删除当前编辑</button>
+            </div>
+            <div id="chatConfigStatus" class="status-box bg-slate-100 text-slate-600 ring-1 ring-slate-200">对话配置与生图配置互不影响。</div>
+          </div>
+        </section>
+
+        <!-- Image Config -->
+        <section class="rounded-xl border border-slate-100 bg-white p-5">
+          <div class="mb-4 flex items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">生图配置</h3>
+              <p class="mt-0.5 text-xs text-slate-500">只服务生图，不参与聊天</p>
+            </div>
+            <button id="newImageProfileBtn" class="pill-btn bg-white px-3 py-1.5 text-xs font-medium text-slate-600 ring-1 ring-slate-200 transition hover:bg-slate-50">新建</button>
+          </div>
+          <div class="site-config-box mb-4 rounded-xl border border-emerald-100 bg-emerald-50/60 p-4">
+            <div class="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <div class="text-sm font-bold text-slate-900">本站点一键配置</div>
+                <p class="mt-0.5 text-xs text-slate-500">自动使用控制台中创建的 Key，除模型名外锁定站内参数。</p>
+              </div>
+              <button id="siteImageConfigBtn" class="pill-btn bg-emerald-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700">一键配置生图</button>
+            </div>
+            <div class="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label for="siteImageProviderType" class="mb-1 block text-xs font-semibold text-slate-600">站内协议</label>
+                <select id="siteImageProviderType" class="apple-select px-3 py-2.5 text-sm">
+                  <option value="openai_compatible">OpenAI 兼容</option>
+                  <option value="anthropic">Anthropic 兼容</option>
+                </select>
+              </div>
+              <div>
+                <label for="siteImageKeySelect" class="mb-1 block text-xs font-semibold text-slate-600">控制台 Key</label>
+                <select id="siteImageKeySelect" class="apple-select px-3 py-2.5 text-sm">
+                  <option value="">正在读取 Key...</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <label for="imageProfileName" class="mb-1 block text-xs font-semibold text-slate-600">配置名称</label>
+              <input id="imageProfileName" type="text" class="apple-input px-3 py-2.5 text-sm" placeholder="例如：高质量生图模型" />
+            </div>
+            <div>
+              <label for="imageProviderType" class="mb-1 block text-xs font-semibold text-slate-600">API 提供商类型</label>
+              <select id="imageProviderType" class="apple-select px-3 py-2.5 text-sm">
+                <option value="openai_compatible">OpenAI 兼容</option>
+                <option value="cn_openai">国产 OpenAI 兼容</option>
+                <option value="minimax_image">MiniMax 官方生图接口</option>
+                <option value="openai_responses">OpenAI Responses</option>
+                <option value="anthropic">Anthropic Messages</option>
+                <option value="gemini">Google Gemini</option>
+              </select>
+              <p id="imageProviderHint" class="mt-1.5 text-xs leading-5 text-slate-400"></p>
+            </div>
+            <div>
+              <label for="imageBaseUrl" class="mb-1 block text-xs font-semibold text-slate-600">Base URL</label>
+              <input id="imageBaseUrl" type="text" class="apple-input px-3 py-2.5 text-sm" placeholder="https://api.example.com" />
+            </div>
+            <div>
+              <label for="imageApiKey" class="mb-1 block text-xs font-semibold text-slate-600">API Key</label>
+              <input id="imageApiKey" type="password" class="apple-input px-3 py-2.5 text-sm" placeholder="请输入生图 API Key" />
+            </div>
+            <div>
+              <label for="imageModel" class="mb-1 block text-xs font-semibold text-slate-600">生图模型名</label>
+              <input id="imageModel" type="text" class="apple-input px-3 py-2.5 text-sm" placeholder="例如：gpt-image-1" />
+            </div>
+            <div class="grid gap-2 sm:grid-cols-3 pt-2">
+              <button id="createImageConfigBtn" class="pill-btn bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-black">新增保存</button>
+              <button id="updateImageConfigBtn" class="pill-btn bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 transition hover:bg-slate-50">更新当前</button>
+              <button id="deleteImageProfileBtn" class="pill-btn bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-600 ring-1 ring-red-100 transition hover:bg-red-100">删除当前编辑</button>
+            </div>
+            <div id="imageConfigStatus" class="status-box bg-slate-100 text-slate-600 ring-1 ring-slate-200">生图配置与对话配置互不影响。</div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== MODELS MODAL ========== -->
+<div id="modelsModal" class="modal-backdrop fixed inset-0 z-40 hidden items-center justify-center p-4">
+  <div class="w-full max-w-5xl overflow-hidden rounded-2xl bg-white shadow-2xl">
+    <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">已配置模型</h2>
+        <p class="mt-0.5 text-xs text-slate-500">列表里可以直接使用、编辑、删除</p>
+      </div>
+      <button data-close-modal="modelsModal" class="pill-btn bg-slate-100 px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-200">关闭</button>
+    </div>
+    <div class="custom-scrollbar max-h-[calc(92vh-80px)] overflow-y-auto p-6">
+      <div class="grid gap-6 xl:grid-cols-2">
+
+        <section class="rounded-xl border border-slate-100 bg-white p-5">
+          <div class="mb-4 flex items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">对话模型列表</h3>
+              <p class="mt-0.5 text-xs text-slate-500">当前使用和编辑状态会在这里显示</p>
+            </div>
+            <span id="chatProfileCountText" class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-500">0 条</span>
+          </div>
+          <div id="chatProfileList" class="custom-scrollbar max-h-[500px] space-y-3 overflow-y-auto">
+            <div class="rounded-xl border border-dashed border-slate-200 bg-white/60 p-4 text-sm text-slate-400">还没有保存对话配置。</div>
+          </div>
+        </section>
+
+        <section class="rounded-xl border border-slate-100 bg-white p-5">
+          <div class="mb-4 flex items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">生图模型列表</h3>
+              <p class="mt-0.5 text-xs text-slate-500">和对话模型分开维护</p>
+            </div>
+            <span id="imageProfileCountText" class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-500">0 条</span>
+          </div>
+          <div id="imageProfileList" class="custom-scrollbar max-h-[500px] space-y-3 overflow-y-auto">
+            <div class="rounded-xl border border-dashed border-slate-200 bg-white/60 p-4 text-sm text-slate-400">还没有保存生图配置。</div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+</div>
+  <script src="/static/static/auth-guard.js?v=20260517-auth11" data-auth-scope="client"></script>
+  <script src="/static/page-transition.js?v=20260516-1" defer></script>
+  <script src="/webagent/app.js?v=20260517-model-picker"></script>
+</div>
+
+<!-- 全局右下角 Toast -->
+<div id="globalToast" class="global-toast" aria-live="polite">
+  <span id="globalToastMsg"></span>
+  <button id="globalToastClose" class="global-toast-close" title="关闭">
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="2" y1="2" x2="14" y2="14"/><line x1="14" y1="2" x2="2" y2="14"/></svg>
+  </button>
+</div>
+</body>
+</html>
